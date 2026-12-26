@@ -3644,7 +3644,8 @@ const KNOWN = {
 
   // ── IVY ANN SHEARS ────────────────────────────────────────
   "ivy ann shears":     {displayName:"Ivy Ann Shears",owner:"Ivy Ann Shears — woman-owned, independently operated (Wilmington, NC)",tier:5,womenOwned:true,
-                          note:"Professional shears made in Sanjo, Japan."},
+                          note:"Professional shears made in Sanjo, Japan.",
+                          source:"https://ivyannshears.com",sourceName:"Ivy Ann Shears, stated by its owner",sourceType:"company",checked:"2026-12-26"},
 
   // ── PULP RIOT (L'Oréal acquired 2018) ────────────────────
   "pulp riot":          {owner:"L'Oréal Professional Products (acquired 2018)",tier:1,pe:false,
@@ -3958,8 +3959,10 @@ function getRelevantIndieBrands(){
   const allBrands=[...(S.wantsShears?SPONSORED:[]),...verifiedIndies()];
   const seen=new Set();
   let relevant=[];
-  // Never suggest a brand that is already in the results.
+  // Don't repeat a brand already in the results. Exception: the owner wants Ivy Ann Shears
+  // both listed and featured on shears results.
   const inResults=b=>{
+    if(b.sponsored) return false;
     const own=S.brandIndex.get(compactBrandKey(b.name));
     return S.results.some(r=>compactBrandKey(r.name)===compactBrandKey(b.name)||(own&&S.brandIndex.get(compactBrandKey(r.name))===own));
   };
@@ -3980,7 +3983,7 @@ function getRelevantIndieBrands(){
   if(cat==='tools'){
     const women = relevant.filter(b=>(b.womenOwned||b.womenFounded));
     const rest  = relevant.filter(b=>!b.womenOwned&&!b.womenFounded);
-    relevant=[...women,...rest];
+    relevant=[...women,...rest].sort((a,b)=>!!b.sponsored-!!a.sponsored);
   } else {
     relevant=[...relevant];
   }

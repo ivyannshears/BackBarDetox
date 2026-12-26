@@ -19,9 +19,10 @@ A free, phone-friendly web tool that shows hairstylists who really owns the bran
 - **Nothing fabricated or assumed.** Ownership data must be verified from real sources, never guessed.
   - For every brand added or changed, give the source link and the date checked in the plan and the commit message.
   - If ownership can't be verified, say "not verified". "No parent company found" is not proof of independence.
+  - Trace each company to where it was formed, and check that state's or country's business registry, not just North Carolina's. A registry proves the legal company and its officers; it often doesn't name the parent, so pair it with public filings or the owner's own page.
   - AI answers and existing entries are not sources. Entries in `KNOWN` without a source are unproven leads.
   - Never call a brand "community verified" until votes are really counted and shown. That badge is planned; it will sit beside the source, never replace it.
-- **Ivy Ann Shears** is suggested only for shears (the Tools & Shears button, or a search saying "shears" or "scissors"), always with the notice that the app's owner owns it. It follows the same source rule as every brand.
+- **Ivy Ann Shears** is suggested only for shears (the Tools & Shears button, or a search saying "shears" or "scissors"), always with the notice that the app's owner owns it. On Tools & Shears it appears twice on purpose: in the brand list and as the featured card. Don't remove either. The owner's own word is enough to verify it.
 - **Never include or name the Ivy Ann Shears Japanese manufacturer** in the brand database, or anywhere else in this repo, including commits. The repo is public. "Sanjo, Japan" is approved wording: it shows where the shears are made without saying who makes them. If a task seems to need the name, stop and ask.
 
 ## How it's built
