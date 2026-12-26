@@ -3739,6 +3739,10 @@ const TIERS = {
   5:{label:"Indie / Women-Owned",color:"#1a5c38",bg:"#eaf7ef",bar:"#1a5c38",icon:"⭐",score:98},
 };
 
+// Shown when we could not verify who owns a brand. Not a rating: no score.
+const UNVERIFIED_DISPLAY = {label:"Not Verified",color:"#6a6050",icon:"❔"};
+const UNVERIFIED_WHY = "We couldn't verify who owns this brand, so it has no rating. Not verified does not mean independent.";
+
 const TIER_WHY = {
   0:"This brand is owned by corporate investors (private equity). Their priority is returns for shareholders — not your clients or your craft. Watch for reformulations, price hikes, and disappearing pro support.",
   1:"Owned by a large corporation traded on the stock market. Quality can be solid, but decisions are made by shareholders and executives — not stylists. Your loyalty goes to their bottom line.",
@@ -3908,6 +3912,7 @@ function fallbackBrandResult(name, reason){
   return {
     name,
     owner:'Ownership not verified yet',
+    unverified:true,
     tier:3,
     pe:false,
     indie:false,
@@ -3956,6 +3961,41 @@ Tiers: 0=private equity, 1=public corp, 2=recently acquired, 3=large/unknown pri
     return brands.map(name=>fallbackBrandResult(name,'Live lookup failed.'));
   }
 }
+// ── SUMMARY BANNER ─────────────────────────────────────────
+// Only brands rated 4+ are ever called independent. Unverified brands are counted separately.
+function buildSummary(results){
+  const total=results.length;
+  const rated=results.filter(r=>!r.unverified);
+  const unverified=total-rated.length;
+  const corp=rated.filter(r=>r.tier<=1).length;
+  const indie=rated.filter(r=>r.tier>=4).length;
+  const between=rated.length-corp-indie;
+  const one=total===1;
+
+  if(unverified===total) return {icon:'❔',
+    title:one?"We couldn't verify who owns this brand.":`We couldn't verify who owns these ${total} brands.`,
+    sub:'Not verified does not mean independent. Use the research link in each card to check.'};
+  if(corp===total) return {icon:'⚠️',
+    title:one?'This brand is corporately owned.':`All ${total} brands are corporately owned.`,
+    sub:(one?'It is':'Every brand checked is')+' owned by a corporation or outside investors. See indie alternatives below.'};
+  if(indie===total) return {icon:'🌿',
+    title:'No corporate ownership detected.',
+    sub:one?'This brand appears to be independent.':`All ${total} brands checked appear to be independent.`};
+
+  if(one) return {icon:'🔵',
+    title:'This brand is not rated as independent.',
+    sub:`It is rated "${TIERS[rated[0].tier].label}". Open the card for details.`};
+
+  const parts=[];
+  if(indie) parts.push(`${indie} independent`);
+  if(between) parts.push(`${between} large private or recently acquired`);
+  if(unverified) parts.push(`${unverified} not verified`);
+  return {icon:corp?'✂️':'🔵',
+    title:corp?`${corp} of ${total} brands ${corp>1?'are':'is'} corporately owned.`
+      :'None of these brands are rated as corporately owned.',
+    sub:(corp?'The rest: ':'We found: ')+parts.join(', ')+'.'};
+}
+
 // ── RENDER ─────────────────────────────────────────────────
 function renderResults(){
   const filtered=getFiltered();
@@ -3967,12 +4007,7 @@ function renderResults(){
     return;
   }
 
-  const peCount=S.results.filter(r=>r.tier<=1).length;
-  const total=S.results.length;
-  let bIcon,bTitle,bSub;
-  if(peCount===0){bIcon='🌿';bTitle='No corporate ownership detected.';bSub=`All ${total} brand${total>1?'s':''} checked appear to be independent — no corporate or investor ownership found.`;}
-  else if(peCount===total){bIcon='⚠️';bTitle=`All ${total} brand${total>1?'s':''} are corporately owned.`;bSub='Every brand checked is owned by a corporation or outside investors. See indie alternatives in each card below.';}
-  else{bIcon='✂️';bTitle=`${peCount} of ${total} brand${total>1?'s':''} ${peCount>1?'are':'is'} corporately owned.`;bSub='Mixed ownership found. Check each card for details and indie alternatives.';}
+  const {icon:bIcon,title:bTitle,sub:bSub}=buildSummary(S.results);
 
   let html=`<div class="summary-banner"><div class="sb-icon">${bIcon}</div><div><div class="sb-title">${bTitle}</div><div class="sb-sub">${bSub}</div></div></div>`;
   filtered.forEach((r,i)=>html+=buildCard(r,i));
@@ -4088,7 +4123,7 @@ function getFiltered(){
 
 // ── BUILD CARD ─────────────────────────────────────────────
 function buildCard(r,i){
-  const tc=TIERS[r.tier??3];
+  const tc=r.unverified?UNVERIFIED_DISPLAY:TIERS[r.tier??3];
   const vote=S.votes[r.name];
   const wBadge=r.womenOwned?' · 👩 Woman-Owned':(r.womenFounded?' · 👩 Women-Founded':'');
   const bCert=r.note&&r.note.toLowerCase().includes('b-corp')?' · 🌿 B-Corp':'';
@@ -4117,17 +4152,17 @@ function buildCard(r,i){
       </div>
     </div>
     <div class="card-body">
-      <div class="score-bar-wrap">
+      ${r.unverified?'':`<div class="score-bar-wrap">
         <div class="score-bar-label">
           <span class="sleft" style="color:${tc.color}">${tc.icon} ${tc.label}</span>
           <span class="sright">Independence: ${tc.score}/100</span>
         </div>
         <div class="score-bar-bg"><div class="score-bar-fill" style="width:${tc.score}%;background:${tc.bar}"></div></div>
-      </div>
+      </div>`}
       <div class="analysis-grid">
-        <div class="ag-cell"><div class="ag-label">Corporate Owned</div><div class="ag-val ${r.tier<=1?'bad':'good'}">${r.tier<=1?'✗ Yes':'✓ No'}</div></div>
+        <div class="ag-cell"><div class="ag-label">Corporate Owned</div><div class="ag-val ${r.unverified?'warn':r.tier<=1?'bad':'good'}">${r.unverified?'? Unknown':r.tier<=1?'✗ Yes':'✓ No'}</div></div>
         <div class="ag-cell"><div class="ag-label">Woman-Owned</div><div class="ag-val ${r.womenOwned?'good':r.womenFounded?'warn':'bad'}">${r.womenOwned?'✓ Yes':r.womenFounded?'~ Women-Founded':'✗ Not confirmed'}</div></div>
-        <div class="ag-cell"><div class="ag-label">Independent</div><div class="ag-val ${r.indie?'good':'bad'}">${r.indie?'✓ Yes':'✗ No'}</div></div>
+        <div class="ag-cell"><div class="ag-label">Independent</div><div class="ag-val ${r.unverified?'warn':r.indie?'good':'bad'}">${r.unverified?'? Unknown':r.indie?'✓ Yes':'✗ No'}</div></div>
         <div class="ag-cell"><div class="ag-label">Confidence</div><div style="display:flex;gap:3px;margin-top:3px">${conf}</div></div>
       </div>
       <div class="vote-row">
@@ -4142,7 +4177,7 @@ function buildCard(r,i){
       ${r.note?`<div class="detail-row"><div class="detail-icon">ℹ️</div><div class="detail-text">${r.note}</div></div>`:''}
       <div class="detail-row"><div class="detail-icon">🏛️</div><div class="detail-text"><strong>Full owner:</strong> ${r.owner||'Not verified'}</div></div>
       ${r.researchUrl?`<div class="detail-row"><div class="detail-icon">🔎</div><div class="detail-text"><strong>Research link:</strong> <a href="${r.researchUrl}" target="_blank" style="color:var(--green-accent);font-weight:700">Verify this brand on Google</a></div></div>`:''}
-      <div class="detail-row"><div class="detail-icon">🎯</div><div class="detail-text">${TIER_WHY[r.tier??3]}</div></div>
+      <div class="detail-row"><div class="detail-icon">🎯</div><div class="detail-text">${r.unverified?UNVERIFIED_WHY:TIER_WHY[r.tier??3]}</div></div>
     </div>
   </div>`;
 }
