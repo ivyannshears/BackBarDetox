@@ -300,6 +300,9 @@ input:focus,button:focus{outline:none}
   max-height:88vh;overflow-y:auto;
   animation:slideUp .3s ease
 }
+.source-line{font-size:11px;line-height:1.7;color:#6a5a40;margin:2px 0 12px}
+.source-line a,.unverified-note a{color:var(--green-accent);font-weight:700}
+.unverified-note{font-size:12px;line-height:1.7;color:#5a4a30;background:var(--mist);border-radius:12px;padding:12px 14px;margin-bottom:12px}
 @keyframes slideUp{from{transform:translateX(-50%) translateY(100%)}to{transform:translateX(-50%) translateY(0)}}
 .about-handle{
   width:36px;height:4px;border-radius:2px;
@@ -938,110 +941,44 @@ const SPONSORED = [
 ];
 
 // ── INDIE BRAND DIRECTORY ──────────────────────────────────
+// Which brands may appear in Shop Indie, and when. Owner, notes and badges come only from
+// the brand's sourced entry in KNOWN. Brands not verified as independent are not shown.
 const INDIE_DIR = [
-  {
-    id:'framar',name:'Framar',
-    owner:"Woman-Founded · Family-Owned · Niagara Falls, Canada · Est. 1986",
-    desc:"Female-founded by Maria in 1986, who remains President today. A family-owned Canadian brand that grew from a back-of-salon idea into a global name serving stylists in 190+ countries — never sold.",
-    tags:['👩 Woman-Founded','🇨🇦 Canada','👨\u200D👩\u200D👧 Family-Owned','🌍 190+ Countries','✅ Indie'],
-    website:'https://framar.com',
-    categories:['tools'],
-    keywords:['wahl','andis','olivia garden','foil','tool','color','brush','comb','shear','scissor'],
-    womenOwned:true,indie:true,bcorp:false,sponsored:false,
-    moreInfo:"Maria started Framar from scratch in 1986, running it single-handedly for the first 20 years. She is still President today. Female-founded, family-owned, and fiercely independent — one of the most prominent woman-owned brands in the professional beauty industry.",
-    photo:'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=800&q=85',
-  },
-  {
-    id:'pink-pewter',name:'Pink Pewter',
-    owner:"Woman-Owned · Latina-Founded · Streamwood, IL",
-    desc:"Founded by licensed cosmetologist Mireya Villarreal, who started making hair accessories for her daughter and built a global brand in 30+ countries. The name came from her daughter's mispronunciation of the word computer. Still independently owned.",
-    tags:['👩 Woman-Owned','🌎 Latina-Founded','💍 Hair Accessories','🌍 30+ Countries','✅ Indie'],
-    website:'https://pinkpewter.com',
-    categories:['tools'],
-    keywords:['wahl','andis','framar','olivia garden','accessory','accessories','foil','wedding','bridal','hair jewelry'],
-    womenOwned:true,indie:true,bcorp:false,sponsored:false,
-    moreInfo:"Mireya Villarreal is a licensed cosmetologist and daughter of Mexican immigrants who built Pink Pewter from scratch — starting with a suitcase of accessories walked into 10 stores, 9 of which said yes. She also founded the Pink Pewter Foundation, a nonprofit supporting beauty industry professionals.",
-    photo:'https://images.unsplash.com/photo-1522337660859-02fbefca4702?w=800&q=85',
-  },
-  {id:'davines',name:'Davines',owner:'Family-Owned Italian Benefit Corp · Since 1983',
-    desc:'The gold standard of indie professional hair care. Certified B-Corp, family-owned, and committed to sustainability without sacrificing luxury results.',
-    tags:['🌿 B-Corp','🇮🇹 Italy','👨\u200D👩\u200D👧 Family-Owned','♻️ Sustainable'],
-    website:'https://www.davines.com',categories:['shampoo','treatment','styling','color'],
-    keywords:['loreal','redken','matrix','wella','schwarzkopf','henkel','unilever','kerastase','pureology','nexxus','living proof'],
-    womenOwned:false,indie:true,bcorp:true,sponsored:false,
-    moreInfo:'Davines operates as a Benefit Corporation — legally bound to prioritize people and planet alongside profit. Carbon-neutral packaging, ingredients from small farms worldwide.',
-    photo:'https://images.unsplash.com/photo-1556228720-195a672e8a03?w=800&q=85'},
-  {id:'paul-mitchell',name:'Paul Mitchell',owner:'Privately Held · Founding Family · Since 1980',
-    desc:"One of the last truly indie legacy salon brands. Family-owned for 40+ years, never sold to a corporation. Started with $700 and a dream — still going strong.",
-    tags:['💚 Indie Since 1980','🌱 Cruelty-Free','💇 Stylist-Founded','🚫 Never Sold'],
-    website:'https://www.paulmitchell.com',categories:['shampoo','styling','color','treatment'],
-    keywords:['loreal','redken','matrix','wella','coty','unilever','bumble','biolage','pureology','schwarzkopf'],
-    womenOwned:false,indie:true,bcorp:false,sponsored:false,
-    moreInfo:'Founded in 1980 with just $700. Never taken a corporate buyout despite decades of offers. Profits support stylists, salons, and animal welfare causes.',
+  {id:'framar',name:'Framar',website:'https://framar.com',
+    categories:['tools'],keywords:['wahl','andis','olivia garden','foil','tool','color','brush','comb','shear','scissor'],
     photo:'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=800&q=85'},
-  {id:'manic-panic',name:'Manic Panic',owner:'Woman-Founded · Independently Owned Since 1977',
-    desc:'The original indie hair color brand — nearly 50 years strong. Vegan, cruelty-free, and still independent despite decades of corporate acquisition offers.',
-    tags:['👩 Woman-Founded','🌈 Vegan','🐰 Cruelty-Free','⚡ Indie Since 1977'],
-    website:'https://manicpanic.com',categories:['color'],
-    keywords:['pulp riot','arctic fox','wella','loreal','redken','matrix','igora','pravana','color'],
-    womenOwned:true,indie:true,bcorp:false,sponsored:false,
-    moreInfo:'Founded by sisters Tish and Snooky Bellomo. One of the longest-standing indie beauty brands in the world. Never sold to a corporation despite decades of offers.',
-    photo:'https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=800&q=85'},
-  {id:'arctic-fox',name:'Arctic Fox',owner:'Woman-Founded · Independently Owned',
-    desc:'Vivid, vegan hair color that stays indie. Woman-founded, cruelty-free, and donates a portion of every sale to animal rescue organizations.',
-    tags:['👩 Woman-Founded','🦊 Vegan','🐰 Cruelty-Free','💜 Gives Back'],
-    website:'https://arcticfoxhaircolor.com',categories:['color'],
-    keywords:['pulp riot','manic panic','wella','loreal','matrix','igora','color','vivid','overtone'],
-    womenOwned:true,indie:true,bcorp:false,sponsored:false,
-    moreInfo:'Donates a portion of every purchase to animal rescue. 100% vegan formula with no harsh chemicals. Fades beautifully without brassiness.',
-    photo:'https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=800&q=85'},
-  {id:'oway',name:'Oway',owner:'Family-Owned · Bologna, Italy · Certified Organic',
-    desc:'Certified organic professional color and care grown on their own biodynamic farm in Italy. Zero-waste production, refillable formats, family-owned.',
-    tags:['🌿 Certified Organic','🇮🇹 Italy','👨\u200D👩\u200D👧 Family-Owned','🌱 Biodynamic Farm'],
-    website:'https://oway.us',categories:['color','shampoo','treatment'],
-    keywords:['pulp riot','wella','loreal','redken','matrix','schwarzkopf','igora','color','pravana'],
-    womenOwned:false,indie:true,bcorp:false,sponsored:false,
-    moreInfo:'Grows their own ingredients on a biodynamic farm in the Apennine mountains. Refillable professional sizes, plastic-negative packaging, family-run since day one.',
-    photo:'https://images.unsplash.com/photo-1612817288484-6f916006741a?w=800&q=85'},
-  {id:'framesi',name:'Framesi',owner:'Family-Owned · Milan, Italy · Since 1945',
-    desc:"Eight decades of Italian craftsmanship, still in family hands. One of Europe's most respected indie professional color and care brands — never acquired.",
-    tags:['🇮🇹 Milan, Italy','👨\u200D👩\u200D👧 Family Since 1945','💎 Pro Color'],
-    website:'https://www.framesi.it',categories:['color','shampoo','treatment'],
-    keywords:['wella','loreal','schwarzkopf','matrix','color','professional','igora','redken','pravana'],
-    womenOwned:false,indie:true,bcorp:false,sponsored:false,
-    moreInfo:"Eight decades of craftsmanship, still in family hands. All products manufactured in their own facility in Milan — no outside investors ever.",
-    photo:'https://images.unsplash.com/photo-1560066984-138dadb4c035?w=800&q=85'},
-  {id:'wahl',name:'Wahl Clipper',owner:'Family-Owned · Sterling, IL · Since 1919',
-    desc:'Over 100 years of American craftsmanship, still family-owned. The gold standard for professional clippers — never sold to a corporation.',
-    tags:['🇺🇸 Made in USA','👨\u200D👩\u200D👧 Family Since 1919','✂️ Pro Tools','💯 100+ Years'],
-    website:'https://www.wahlpro.com',categories:['tools'],
-    keywords:['andis','conair','clipper','trimmer','tool','fade','shear','scissor','olivia garden'],
-    womenOwned:false,indie:true,bcorp:false,sponsored:false,
-    moreInfo:'The Wahl family has owned and operated this company for over 100 years from Sterling, Illinois. Four generations, never a corporate sale.',
-    photo:'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=800&q=85'},
-  {id:'olivia-garden',name:'Olivia Garden',owner:'Family-Owned · Belgium · Since 1968',
-    desc:'Belgian family-owned professional tools since 1968. Beautifully engineered, ergonomic, sustainable — and completely independent for over 55 years.',
-    tags:['🇧🇪 Belgium','👨\u200D👩\u200D👧 Family Since 1968','🌿 Eco-Friendly','✂️ Professional Tools'],
-    website:'https://oliviagarden.com',categories:['tools'],
-    keywords:['wahl','andis','conair','brush','comb','tool','clipper','shear','scissor'],
-    womenOwned:false,indie:true,bcorp:false,sponsored:false,
-    moreInfo:'Creates tools with recycled and biodegradable materials. Family-owned for 55+ years with a deep commitment to professional quality and sustainability.',
+  {id:'pink-pewter',name:'Pink Pewter',website:'https://pinkpewter.com',
+    categories:['tools'],keywords:['wahl','andis','framar','olivia garden','accessory','accessories','foil','wedding','bridal','hair jewelry'],
     photo:'https://images.unsplash.com/photo-1522337660859-02fbefca4702?w=800&q=85'},
-  {id:'surface-hair',name:'Surface Hair',owner:'Independently Owned · B-Corp Certified',
-    desc:'B-Corp certified professional care with clean formulas and sustainable packaging. One of the few genuinely indie AND B-Corp certified professional brands.',
-    tags:['🌿 B-Corp Certified','♻️ Sustainable','💚 Clean Formula','✅ Truly Indie'],
-    website:'https://surfacehair.com',categories:['shampoo','treatment','styling'],
-    keywords:['loreal','redken','matrix','wella','kerastase','pureology','nexxus','shampoo','living proof','k18','olaplex'],
-    womenOwned:false,indie:true,bcorp:true,sponsored:false,
-    moreInfo:'Holds B-Corp certification and uses USDA-certified organic ingredients. One of the very few sustainable AND independent professional brands on the market.',
+  {id:'davines',name:'Davines',website:'https://www.davines.com',
+    categories:['shampoo','treatment','styling','color'],keywords:['loreal','redken','matrix','wella','schwarzkopf','henkel','unilever','kerastase','pureology','nexxus','living proof'],
+    photo:'https://images.unsplash.com/photo-1556228720-195a672e8a03?w=800&q=85'},
+  {id:'paul-mitchell',name:'Paul Mitchell',website:'https://www.paulmitchell.com',
+    categories:['shampoo','styling','color','treatment'],keywords:['loreal','redken','matrix','wella','coty','unilever','bumble','biolage','pureology','schwarzkopf'],
+    photo:'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=800&q=85'},
+  {id:'manic-panic',name:'Manic Panic',website:'https://manicpanic.com',
+    categories:['color'],keywords:['pulp riot','arctic fox','wella','loreal','redken','matrix','igora','pravana','color'],
+    photo:'https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=800&q=85'},
+  {id:'arctic-fox',name:'Arctic Fox',website:'https://arcticfoxhaircolor.com',
+    categories:['color'],keywords:['pulp riot','manic panic','wella','loreal','matrix','igora','color','vivid','overtone'],
+    photo:'https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=800&q=85'},
+  {id:'oway',name:'Oway',website:'https://oway.us',
+    categories:['color','shampoo','treatment'],keywords:['pulp riot','wella','loreal','redken','matrix','schwarzkopf','igora','color','pravana'],
+    photo:'https://images.unsplash.com/photo-1612817288484-6f916006741a?w=800&q=85'},
+  {id:'framesi',name:'Framesi',website:'https://www.framesi.it',
+    categories:['color','shampoo','treatment'],keywords:['wella','loreal','schwarzkopf','matrix','color','professional','igora','redken','pravana'],
+    photo:'https://images.unsplash.com/photo-1560066984-138dadb4c035?w=800&q=85'},
+  {id:'wahl',name:'Wahl Clipper',website:'https://www.wahlpro.com',
+    categories:['tools'],keywords:['andis','conair','clipper','trimmer','tool','fade','shear','scissor','olivia garden'],
+    photo:'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=800&q=85'},
+  {id:'olivia-garden',name:'Olivia Garden',website:'https://oliviagarden.com',
+    categories:['tools'],keywords:['wahl','andis','conair','brush','comb','tool','clipper','shear','scissor'],
+    photo:'https://images.unsplash.com/photo-1522337660859-02fbefca4702?w=800&q=85'},
+  {id:'surface-hair',name:'Surface Hair',website:'https://surfacehair.com',
+    categories:['shampoo','treatment','styling'],keywords:['loreal','redken','matrix','wella','kerastase','pureology','nexxus','shampoo','living proof','k18','olaplex'],
     photo:'https://images.unsplash.com/photo-1571781926291-c477ebfd024b?w=800&q=85'},
-  {id:'celeb-luxury',name:'Celeb Luxury',owner:'Independently Owned',
-    desc:'Vivid color-preserving professional care, independently owned and cruelty-free. Made to protect and extend your color investment between appointments.',
-    tags:['💜 Color-Safe','🐰 Cruelty-Free','💚 Indie','🌈 Vivid Friendly'],
-    website:'https://celebluxury.com',categories:['shampoo','color','treatment'],
-    keywords:['pulp riot','manic panic','arctic fox','color','vivid','shampoo','overtone','celeb'],
-    womenOwned:false,indie:true,bcorp:false,sponsored:false,
-    moreInfo:'Made specifically for vivid and fashion color. Independently owned with clean formulas designed to help maintain color results between appointments.',
+  {id:'celeb-luxury',name:'Celeb Luxury',website:'https://celebluxury.com',
+    categories:['shampoo','color','treatment'],keywords:['pulp riot','manic panic','arctic fox','color','vivid','shampoo','overtone','celeb'],
     photo:'https://images.unsplash.com/photo-1631730486784-74757d38e388?w=800&q=85'},
 ];
 
@@ -1426,7 +1363,7 @@ function getCardPhoto(r){
   const name=(r.displayName||r.name||'').toLowerCase();
   // 1. Check brand-specific hardcoded photo map
   for(const [k,url] of Object.entries(BRAND_PHOTOS)){
-    if(name===k||name.includes(k)||k.includes(name)) return {url,isFounder:false,og:false};
+    if(!r.unverified&&compactBrandKey(name)===compactBrandKey(k)) return {url,isFounder:false,og:false};
   }
   // 2. Category fallback while OG loads
   const fallback=getCategoryFallback(name);
@@ -1501,7 +1438,12 @@ async function fetchOGImage(brandName, domain, imgEl){
 }
 
 // ── KNOWN BRAND DATABASE ───────────────────────────────────
-// Sources: WWD, Beauty Inc, Cosmetify, PE disclosures 2023–2025
+// An entry is only shown as fact when it has all three of:
+//   source:"https://..."  sourceName:"Who published it"  checked:"YYYY-MM-DD"
+// Add sourceType:"company" when the source is the brand's own statement.
+// Entries without them are UNPROVEN research leads and appear as "Not verified",
+// whatever the notes and section headings below say.
+// Product lines and nicknames can use {sameAs:"main brand key"} to share one source.
 const KNOWN = {
   // ── COTY / KKR ───────────────────────────────────────────
   "wella professionals":{owner:"Coty / KKR (PE)",tier:0,pe:true},
@@ -3798,24 +3740,30 @@ function compactBrandKey(value){
   return normalizeBrandKey(value).replace(/\s+/g,'');
 }
 
-function hydrateOwnershipFlags(data){
-  if(!data) return data;
-  const text=`${data.owner||''} ${data.note||''}`.toLowerCase();
-
-  // Prevent "woman-owned" and "women-owned" brands from being mislabeled as merely independent.
-  if(/\b(woman|women|female)[ -]owned\b/.test(text)){
-    data.womenOwned=true;
-    data.womenFounded=true;
-    if(data.indie!==false && (data.tier===undefined || data.tier>=4)) data.tier=5;
+// ── THE SOURCE GATE ────────────────────────────────────────
+// The only way brand data reaches the screen. No valid source and date: name only.
+function validSource(data){
+  const checked=data?.checked;
+  if(!data?.sourceName||!/^\d{4}-\d{2}-\d{2}$/.test(checked||'')) return null;
+  const day=new Date(checked+'T00:00:00Z');
+  if(isNaN(day)||day.toISOString().slice(0,10)!==checked||day>new Date()) return null;
+  try{const url=new URL(data.source); return url.protocol==='https:'?url.href:null;}
+  catch(e){return null;}
+}
+function gateBrand(typedName,data){
+  const source=validSource(data);
+  if(!source||!data.owner||!TIERS[data.tier]){
+    return {name:typedName,unverified:true,researchUrl:makeSearchUrl(typedName)};
   }
-  if(/\b(woman|women|female)[ -]founded\b/.test(text)){
-    data.womenFounded=true;
-    if(data.indie!==false && (data.tier===undefined || data.tier>=4)) data.tier=5;
-  }
-  if(data.womenOwned && data.indie!==false && (data.tier===undefined || data.tier>=4)) data.tier=5;
-  if(data.tier>=4 && data.indie===undefined) data.indie=true;
-  if(data.tier<=1 && data.pe===undefined) data.pe=data.tier===0;
-  return data;
+  return {
+    name:data.displayName||typedName, owner:data.owner, tier:data.tier, note:data.note||'',
+    indie:data.tier>=4, womenOwned:data.womenOwned===true, womenFounded:data.womenFounded===true, bcorp:data.bcorp===true,
+    source, sourceName:data.sourceName, companyStatement:data.sourceType==='company', checked:data.checked
+  };
+}
+function sourceLine(b){
+  const day=new Date(b.checked+'T00:00:00Z').toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'});
+  return `<div class="source-line">🔗 Source: <a href="${esc(b.source)}" target="_blank" rel="noopener noreferrer">${esc(b.sourceName)}</a>${b.companyStatement?' (according to the company)':''}<br>Checked ${esc(day)}</div>`;
 }
 
 // Exact names and nicknames only, ignoring case, accents, spaces and punctuation.
@@ -3823,7 +3771,8 @@ function hydrateOwnershipFlags(data){
 function initBrandIndex(){
   S.brandIndex=new Map();
   Object.entries(KNOWN).forEach(([key,data])=>{
-    hydrateOwnershipFlags(data);
+    const main=data.sameAs&&KNOWN[data.sameAs];
+    if(main) data={...main,displayName:data.displayName||main.displayName,aliases:data.aliases};
     [key,data.displayName,...(data.aliases||[])].filter(Boolean)
       .forEach(k=>S.brandIndex.set(compactBrandKey(k),data));
   });
@@ -3899,92 +3848,17 @@ async function runLookup(brands, queryLabel){
   document.getElementById('cards').innerHTML='';
   // query display removed
 
-  const found=[], toAI=[];
-  for(const b of splitBrands(brands)){
-    const data=S.brandIndex.get(compactBrandKey(b));
-    if(data) found.push({name:data.displayName||(b.replace(/(^|\s)\S/g,c=>c.toUpperCase())),...hydrateOwnershipFlags(data),fromDB:true});
-    else toAI.push(b);
-  }
-
-  let aiResults=[];
-  if(toAI.length>0){
-    document.getElementById('loading-sub').innerHTML=`Researching ${toAI.map(esc).join(', ')}<br>via live lookup/fallback...`;
-    aiResults=await aiLookup(toAI);
-    aiResults=aiResults.map(r=>hydrateOwnershipFlags({...r,indie:r.tier>=4,pe:r.tier===0}));
-  }
-
-  S.results=[...found,...aiResults];
+  S.results=splitBrands(brands).map(b=>
+    gateBrand(b.replace(/(^|\s)\S/g,c=>c.toUpperCase()), S.brandIndex.get(compactBrandKey(b))));
   document.getElementById('loading').style.display='none';
   renderResults();
 }
 
-// ── UNKNOWN BRAND FALLBACK HELPERS ──────────────────────────
+// ── RESEARCH LINK ──────────────────────────────────────────
 function makeSearchUrl(name){
   return `https://www.google.com/search?q=${encodeURIComponent(name+' brand ownership founder acquired private equity')}`;
 }
 
-function inferCategoryFromName(name){
-  const n=(name||'').toLowerCase();
-  if(/barber|clipper|trimmer|blade|razor|shear|scissor|tomb\s?45/.test(n)) return 'barbering tools';
-  if(/color|dye|tone|developer|bleach|lightener/.test(n)) return 'color';
-  if(/shampoo|conditioner|mask|treatment|bond/.test(n)) return 'hair care';
-  return 'professional beauty';
-}
-
-function fallbackBrandResult(name, reason){
-  const cat=inferCategoryFromName(name);
-  return {
-    name,
-    owner:'Ownership not verified yet',
-    unverified:true,
-    tier:3,
-    pe:false,
-    indie:false,
-    womenOwned:false,
-    womenFounded:false,
-    note:`${reason||'Live AI/search is not connected in this static HTML file.'} Tap the research link below or connect a backend search endpoint to verify this ${cat} brand.`,
-    alternatives:cat==='barbering tools' ? ['Wahl','Andis','Ivy Ann Shears'] : ['Davines','Paul Mitchell','Ivy Ann Shears'],
-    confidence:1,
-    researchUrl:makeSearchUrl(name)
-  };
-}
-
-// ── AI LOOKUP ──────────────────────────────────────────────
-async function aiLookup(brands){
-  // Static HTML cannot safely call Anthropic/OpenAI/Google directly because API keys
-  // would be exposed and most APIs block browser CORS. Optional fix: define
-  // window.BACKBAR_AI_ENDPOINT = 'https://your-domain.com/api/brand-lookup'
-  // and have that serverless endpoint return the JSON array described below.
-  const prompt=`You are a professional beauty industry ownership analyst.
-Return ONLY a valid JSON array for these brands: ${brands.join(', ')}
-Each item must include: name, owner, tier, pe, indie, womenOwned, womenFounded, note, alternatives, confidence.
-Tiers: 0=private equity, 1=public corp, 2=recently acquired, 3=large/unknown private, 4=independent, 5=indie woman-owned or B-Corp.`;
-
-  const endpoint=window.BACKBAR_AI_ENDPOINT||'';
-  if(!endpoint){
-    return brands.map(name=>fallbackBrandResult(name,'Live AI/search is not connected yet.'));
-  }
-
-  try{
-    const res=await fetch(endpoint,{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({brands,prompt})
-    });
-    if(!res.ok) throw new Error(`Lookup endpoint failed: ${res.status}`);
-    const data=await res.json();
-    const parsed=Array.isArray(data)?data:(Array.isArray(data.results)?data.results:[]);
-
-    // Guarantee every typed brand creates a card, even if the backend only returns partial results.
-    const byName=new Map(parsed.map(r=>[(r.name||'').toLowerCase().replace(/[^a-z0-9]/g,''),r]));
-    return brands.map(name=>{
-      const key=name.toLowerCase().replace(/[^a-z0-9]/g,'');
-      return byName.get(key)||fallbackBrandResult(name,'The live lookup did not return this brand.');
-    });
-  }catch(e){
-    return brands.map(name=>fallbackBrandResult(name,'Live lookup failed.'));
-  }
-}
 // ── SUMMARY BANNER ─────────────────────────────────────────
 // Only brands rated 4+ are ever called independent. Unverified brands are counted separately.
 function buildSummary(results){
@@ -4000,11 +3874,11 @@ function buildSummary(results){
     title:one?"We couldn't verify who owns this brand.":`We couldn't verify who owns these ${total} brands.`,
     sub:'Not verified does not mean independent. Use the research link in each card to check.'};
   if(corp===total) return {icon:'⚠️',
-    title:one?'This brand is corporately owned.':`All ${total} brands are corporately owned.`,
-    sub:(one?'It is':'Every brand checked is')+' owned by a corporation or outside investors. See indie alternatives below.'};
+    title:one?'This brand is owned by investors or a public company.':`All ${total} brands are owned by investors or public companies.`,
+    sub:'Open a card to see the source.'};
   if(indie===total) return {icon:'🌿',
-    title:'No corporate ownership detected.',
-    sub:one?'This brand appears to be independent.':`All ${total} brands checked appear to be independent.`};
+    title:one?'This brand is independent.':`All ${total} brands are independent.`,
+    sub:'Open a card to see the source.'};
 
   if(one) return {icon:'🔵',
     title:'This brand is not rated as independent.',
@@ -4015,8 +3889,8 @@ function buildSummary(results){
   if(between) parts.push(`${between} large private or recently acquired`);
   if(unverified) parts.push(`${unverified} not verified`);
   return {icon:corp?'✂️':'🔵',
-    title:corp?`${corp} of ${total} brands ${corp>1?'are':'is'} corporately owned.`
-      :'None of these brands are rated as corporately owned.',
+    title:corp?`${corp} of ${total} brands ${corp>1?'are':'is'} owned by investors or a public company.`
+      :'None of these brands are rated as investor or publicly owned.',
     sub:(corp?'The rest: ':'We found: ')+parts.join(', ')+'.'};
 }
 
@@ -4024,10 +3898,10 @@ function buildSummary(results){
 function renderResults(){
   const filtered=getFiltered();
   const cards=document.getElementById('cards');
-  document.getElementById('indie-count').textContent=S.results.filter(r=>r.tier>=4).length;
+  document.getElementById('indie-count').textContent=S.results.filter(r=>r.indie||r.womenOwned).length;
 
   if(!filtered.length){
-    cards.innerHTML=`<div style="text-align:center;padding:50px 20px;color:#9a8a70;font-size:13px">No brands match this filter.</div>`;
+    cards.innerHTML=`<div style="text-align:center;padding:50px 20px;color:#9a8a70;font-size:13px">No verified brands match this filter.<br>Brands marked Not Verified only appear under All.</div>`;
     return;
   }
 
@@ -4049,18 +3923,23 @@ function renderResults(){
   filtered.forEach((r,i)=>{
     const name=(r.displayName||r.name||'').toLowerCase();
     const domain=BRAND_DOMAINS[name];
-    if(domain){
+    if(domain&&!r.unverified){
       const imgEl=document.getElementById(`cphoto-${i}`);
       if(imgEl) fetchOGImage(name,domain,imgEl);
     }
   });
 }
 
+// Shop Indie brands that are verified as independent, with their sourced facts.
+function verifiedIndies(){
+  return INDIE_DIR.map(b=>({...gateBrand(b.name,S.brandIndex.get(compactBrandKey(b.name))),...b})).filter(b=>b.indie);
+}
+
 // ── PICK RELEVANT INDIE BRANDS ─────────────────────────────
 function getRelevantIndieBrands(){
   const searchNames=S.results.map(r=>r.name.toLowerCase()).join(' ');
   const cat=S.currentCategory;
-  const allBrands=[...SPONSORED,...INDIE_DIR];
+  const allBrands=[...SPONSORED,...verifiedIndies()];
   const seen=new Set();
   let relevant=[];
   allBrands.forEach(b=>{
@@ -4137,26 +4016,25 @@ function buildIndieCard(b,i){
 function getFiltered(){
   return S.results.filter(r=>{
     if(S.filter==='all') return true;
-    if(S.filter==='pe')  return r.tier<=1;
+    if(r.unverified)     return false;
+    if(S.filter==='pe')  return r.tier===0;
     if(S.filter==='corp')return r.tier===1;
     if(S.filter==='indie')return r.tier>=4;
-    if(S.filter==='women')return r.womenOwned||r.womenFounded;
+    if(S.filter==='women')return r.womenOwned;
     return true;
   });
 }
 
 // ── BUILD CARD ─────────────────────────────────────────────
 function buildCard(r,i){
-  const tc=r.unverified?UNVERIFIED_DISPLAY:TIERS[r.tier??3];
+  const tc=r.unverified?UNVERIFIED_DISPLAY:TIERS[r.tier];
   const vote=S.votes[r.name];
   const wBadge=r.womenOwned?' · 👩 Woman-Owned':(r.womenFounded?' · 👩 Women-Founded':'');
-  const bCert=r.note&&r.note.toLowerCase().includes('b-corp')?' · 🌿 B-Corp':'';
-  const sub=(r.owner||'Unknown ownership').slice(0,60)+((r.owner||'').length>60?'…':'');
-  const conf=Array.from({length:5},(_,j)=>`<div style="width:7px;height:7px;border-radius:50%;background:${j<(r.confidence||3)?'#c8a96e':'#e8dece'}"></div>`).join('');
+  const bCert=r.bcorp?' · 🌿 B-Corp':'';
+  const owner=r.owner||'';
+  const sub=owner.length>60?owner.slice(0,60)+'…':owner;
   const photo=getCardPhoto(r);
-  const brandSlug=(r.displayName||r.name||'').toLowerCase().replace(/[^a-z0-9]/g,'');
-  const brandDomain=BRAND_DOMAINS[(r.displayName||r.name||'').toLowerCase()]||`${brandSlug}.com`;
-  const logoUrl=`https://img.logo.dev/${brandDomain}?token=pk_ZZ41-6AfRRy-8_xhxMWP7w&size=128&format=png`;
+  const brandDomain=r.unverified?'':BRAND_DOMAINS[r.name.toLowerCase()];
 
   return `<div class="card" style="animation-delay:${i*.07}s">
     <div class="card-photo">
@@ -4164,15 +4042,15 @@ function buildCard(r,i){
         onerror="if(!this.dataset.fb1){this.dataset.fb1=1;this.src='${getCategoryFallback((r.displayName||r.name||'').toLowerCase())}';this.onerror=null;}"/>
       <div class="card-photo-overlay"></div>
       <div class="card-tier-badge">${tc.icon} ${tc.label}</div>
-      <div class="card-brand-logo">
-        <img src="${logoUrl}" alt="${esc(r.name)} logo"
+      ${brandDomain?`<div class="card-brand-logo">
+        <img src="https://img.logo.dev/${brandDomain}?token=pk_ZZ41-6AfRRy-8_xhxMWP7w&size=128&format=png" alt="${esc(r.name)} logo"
           onerror="this.parentElement.style.display='none'"/>
-      </div>
+      </div>`:''}
     </div>
     <div class="card-head" style="border-radius:0">
       <div class="brand-info" style="width:100%">
         <div class="brand-name">${esc(r.name)}</div>
-        <div class="brand-sub">${esc(sub)}${wBadge}${bCert}</div>
+        <div class="brand-sub">${r.unverified?'Not verified':esc(sub)+wBadge+bCert}</div>
       </div>
     </div>
     <div class="card-body">
@@ -4183,26 +4061,23 @@ function buildCard(r,i){
         </div>
         <div class="score-bar-bg"><div class="score-bar-fill" style="width:${tc.score}%;background:${tc.bar}"></div></div>
       </div>`}
-      <div class="analysis-grid">
-        <div class="ag-cell"><div class="ag-label">Corporate Owned</div><div class="ag-val ${r.unverified?'warn':r.tier<=1?'bad':'good'}">${r.unverified?'? Unknown':r.tier<=1?'✗ Yes':'✓ No'}</div></div>
-        <div class="ag-cell"><div class="ag-label">Woman-Owned</div><div class="ag-val ${r.womenOwned?'good':r.womenFounded?'warn':'bad'}">${r.womenOwned?'✓ Yes':r.womenFounded?'~ Women-Founded':'✗ Not confirmed'}</div></div>
-        <div class="ag-cell"><div class="ag-label">Independent</div><div class="ag-val ${r.unverified?'warn':r.indie?'good':'bad'}">${r.unverified?'? Unknown':r.indie?'✓ Yes':'✗ No'}</div></div>
-        <div class="ag-cell"><div class="ag-label">Confidence</div><div style="display:flex;gap:3px;margin-top:3px">${conf}</div></div>
-      </div>
-      <div class="vote-row">
+      ${r.unverified?`<div class="unverified-note">${UNVERIFIED_WHY}<br><a href="${esc(r.researchUrl)}" target="_blank" rel="noopener noreferrer">🔎 Research this brand on Google</a></div>`:`<div class="analysis-grid">
+        <div class="ag-cell"><div class="ag-label">Investor / Public Co.</div><div class="ag-val ${r.tier<=1?'bad':r.tier===2?'warn':'good'}">${r.tier<=1?'✗ Yes':r.tier===2?'~ See owner':'✓ No'}</div></div>
+        <div class="ag-cell"><div class="ag-label">Independent</div><div class="ag-val ${r.indie?'good':'bad'}">${r.indie?'✓ Yes':'✗ No'}</div></div>
+        <div class="ag-cell"><div class="ag-label">Woman-Owned</div><div class="ag-val ${r.womenOwned?'good':'warn'}">${r.womenOwned?'✓ Yes':r.womenFounded?'~ Women-Founded':'Not confirmed'}</div></div>
+      </div>${sourceLine(r)}`}
+      ${r.unverified?'':`<div class="vote-row">
         <button class="vbtn vc ${vote==='confirm'?'on':''}" data-name="${esc(r.name)}" onclick="doVote(this.dataset.name,'confirm',${i})" ${vote?'disabled':''}>${vote==='confirm'?'✓ Confirmed!':'✅ Confirm Rating'}</button>
         <button class="vbtn vf ${vote==='flag'?'on':''}" data-name="${esc(r.name)}" onclick="doVote(this.dataset.name,'flag',${i})" ${vote?'disabled':''}>${vote==='flag'?'⚑ Flagged!':'🚩 Flag Inaccurate'}</button>
-      </div>
-      <div class="claim-row"><button class="claim-btn" data-name="${esc(r.name)}" onclick="openClaimModal(this.dataset.name)">Claim or Correct This Card</button></div>
+      </div>`}
+      <div class="claim-row"><button class="claim-btn" data-name="${esc(r.name)}" onclick="openClaimModal(this.dataset.name)">${r.unverified?'Know who owns it? Send proof':'Claim or Correct This Card'}</button></div>
     </div>
-    <button class="expand-btn" onclick="toggleDetail(${i})" id="exbtn-${i}">▼ Full analysis &amp; alternatives</button>
+    ${r.unverified?'':`<button class="expand-btn" onclick="toggleDetail(${i})" id="exbtn-${i}">▼ Ownership details</button>
     <div class="card-detail" id="det-${i}">
-      ${photo.isFounder?`<div style="margin-bottom:12px;border-radius:10px;overflow:hidden;height:180px;position:relative"><img src="${photo.url}" alt="Founder" style="width:100%;height:100%;object-fit:cover;object-position:top" onerror="this.parentElement.style.display='none'"/><div style="position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,.6));padding:8px 10px;font-size:10px;color:#fff;font-weight:700">Founder / Owner</div></div>`:''}
       ${r.note?`<div class="detail-row"><div class="detail-icon">ℹ️</div><div class="detail-text">${esc(r.note)}</div></div>`:''}
-      <div class="detail-row"><div class="detail-icon">🏛️</div><div class="detail-text"><strong>Full owner:</strong> ${esc(r.owner||'Not verified')}</div></div>
-      ${r.researchUrl?`<div class="detail-row"><div class="detail-icon">🔎</div><div class="detail-text"><strong>Research link:</strong> <a href="${r.researchUrl}" target="_blank" style="color:var(--green-accent);font-weight:700">Verify this brand on Google</a></div></div>`:''}
-      <div class="detail-row"><div class="detail-icon">🎯</div><div class="detail-text">${r.unverified?UNVERIFIED_WHY:TIER_WHY[r.tier??3]}</div></div>
-    </div>
+      <div class="detail-row"><div class="detail-icon">🏛️</div><div class="detail-text"><strong>Full owner:</strong> ${esc(owner)}</div></div>
+      <div class="detail-row"><div class="detail-icon">🎯</div><div class="detail-text">${TIER_WHY[r.tier]}</div></div>
+    </div>`}
   </div>`;
 }
 
@@ -4218,7 +4093,7 @@ function toggleDetail(i){
   const btn=document.getElementById('exbtn-'+i);
   const open=el.style.display==='block';
   el.style.display=open?'none':'block';
-  btn.textContent=open?'▼ Full analysis & alternatives':'▲ Close';
+  btn.textContent=open?'▼ Ownership details':'▲ Close';
 }
 async function doVote(name,type,idx){
   if(S.votes[name])return;
