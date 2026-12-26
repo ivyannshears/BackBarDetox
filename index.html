@@ -674,8 +674,8 @@ input:focus,button:focus{outline:none}
 
     <div class="about-section">
       <h3>How It Works</h3>
-      <p>Search a brand or tap a category. We look it up in our own brand list. If you type a product we don't recognise, AI works out which brand makes it, and can get that wrong. AI never decides who owns a brand: that comes only from sources we have checked. If we have a source for who owns it, the card shows the owner, a link to the source and the date we checked. If we don't, it says Not Verified. No login is needed to search.</p>
-      <p style="margin-top:10px">Names we don't recognise are sent to Anthropic, the company behind the AI, so please don't type personal details into the search box.</p>
+      <p>Search a brand or tap a category. We look it up in our own brand list. If you type a product we don't recognise, we check our product catalogue, then AI works out which brand makes it, and can get that wrong. AI never decides who owns a brand: that comes only from sources we have checked. If we have a source for who owns it, the card shows the owner, a link to the source and the date we checked. If we don't, it says Not Verified. No login is needed to search.</p>
+      <p style="margin-top:10px">Product names we don't recognise are sent to Anthropic, the company behind the AI, and saved so the app keeps learning. We don't save who typed them. Please don't type personal details into the search box.</p>
     </div>
 
     <div class="about-rule"></div>
@@ -3378,10 +3378,10 @@ async function runLookup(brands, queryLabel){
   if(!unknown.length) return;
 
   await Promise.all(unknown.map(async f=>{
-    const brand=await askAIForBrand(f.typed);
+    const {brand,confirmed}=await askAIForBrand(f.typed);
     delete f.card.pending;
     const data=brand&&S.brandIndex.get(compactBrandKey(brand));
-    if(data){f.data=data;f.card=gateBrand(brand,data);f.matched=f.typed;}
+    if(data){f.data=data;f.card=gateBrand(brand,data);f.matched={typed:f.typed,confirmed};}
   }));
   if(searchId!==S.searchId) return; // a newer search is on screen
   const cards=new Map(); // one card per brand, in the order typed
@@ -3394,24 +3394,31 @@ async function runLookup(brands, queryLabel){
   renderResults();
 }
 
-// ── AI: WHICH BRAND MAKES THIS PRODUCT? ────────────────────
-// The AI only names a brand from our own list (api/brand.js). Who owns that brand still comes
+// ── WHICH BRAND MAKES THIS PRODUCT? ────────────────────────
+// api/brand.js looks in our product catalogue, then asks AI. It only names a brand from our own list. Who owns that brand still comes
 // from KNOWN, through gateBrand. No answer, for any reason, means "Not verified".
-const AI_MAX_NAMES=5, AI_WAIT_MS=5000;
+const AI_MAX_NAMES=5, AI_WAIT_MS=9000;
+// Emails, web addresses and phone numbers are never sent or saved
+const LOOKS_PRIVATE=/@|:\/\/|www\.|\.(com|net|org|co|io|edu|gov|us)\b/i;
 function canAskAI(typed){
   const name=normalizeBrandKey(typed);
-  return name.length>1&&name.length<=60&&!SHEARS_WORD.test(typed);
+  return name.length>1&&name.length<=60&&!SHEARS_WORD.test(typed)
+    &&!LOOKS_PRIVATE.test(typed)&&typed.replace(/\D/g,'').length<7;
 }
 async function askAIForBrand(typed){
   try{
     const res=await fetch('/api/brand?name='+encodeURIComponent(normalizeBrandKey(typed)),{signal:AbortSignal.timeout(AI_WAIT_MS)});
-    const brand=res.ok?(await res.json()).brand:null;
-    return typeof brand==='string'&&!ownBrandNotice(brand)?brand:null;
-  }catch(e){return null;}
+    const {brand,confirmed}=res.ok?await res.json():{};
+    return typeof brand==='string'&&!ownBrandNotice(brand)?{brand,confirmed:confirmed===true}:{};
+  }catch(e){return {};}
 }
 function matchedNote(r){
   if(!r.matched) return '';
-  return `<div class="ai-note">You typed ${r.matched.map(m=>`"${esc(m)}"`).join(' and ')}. AI matched ${r.matched.length>1?'them':'it'} to ${esc(r.name)}.</div>`;
+  const line=(confirmed,one,many)=>{
+    const typed=r.matched.filter(m=>m.confirmed===confirmed).map(m=>`"${esc(m.typed)}"`);
+    return typed.length?`<div class="ai-note">You typed ${typed.join(' and ')}. ${typed.length>1?many:one} ${esc(r.name)}.</div>`:'';
+  };
+  return line(true,"It's made by","They're made by")+line(false,'AI matched it to','AI matched them to');
 }
 
 // ── RESEARCH LINK ──────────────────────────────────────────

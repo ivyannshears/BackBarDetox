@@ -1,8 +1,10 @@
 // "Which brand makes this product?" Runs on Vercel, never in the visitor's browser.
 // It answers with a brand name from BRANDS, or null. It never says who owns a brand:
 // owners, ratings and sources come only from the checked entries in index.html.
-// The secret key is ANTHROPIC_API_KEY in Vercel's settings. Without it, every answer is a 503
-// and the app shows "Not verified".
+// It looks in the product catalogue (Supabase table product_names) first, then asks the AI, then
+// saves what the AI said, so each product is only looked up once.
+// Secrets, in Vercel's settings: ANTHROPIC_API_KEY, and CATALOGUE_PASSWORD (Production only, so
+// private previews never touch the real catalogue). If either is missing, the other still works.
 import Anthropic from '@anthropic-ai/sdk';
 
 // Brands only, no products. Every name must also exist in KNOWN in index.html.
@@ -45,8 +47,20 @@ const FORMAT = {type:'json_schema',schema:{type:'object',additionalProperties:fa
   required:['maker','brand','confidence'],
   properties:{maker:{type:'string'},brand:{type:'string'},confidence:{type:'string',enum:['certain','likely','guess']}}}};
 
-const DAY = 86400;
+const CATALOGUE = 'https://zjvdyufogdyldcdnpema.supabase.co/rest/v1/rpc/';
+const PUBLIC_KEY = 'sb_publishable_jr1Ih3eMuYPr_OXn0ax7-Q_bia858oW'; // the same public key index.html uses
 
+async function catalogue(action, details){
+  const reply = await fetch(CATALOGUE+action, {
+    method:'POST', signal:AbortSignal.timeout(1000),
+    headers:{apikey:PUBLIC_KEY,'Content-Type':'application/json'},
+    body:JSON.stringify({p_password:process.env.CATALOGUE_PASSWORD,...details}),
+  });
+  if(!reply.ok) throw new Error('catalogue '+reply.status);
+  return action==='product_lookup' ? reply.json() : null;
+}
+
+// Throws if the AI fails, so a failure is never mistaken for "unknown".
 export async function findBrand(name, client){
   const reply = await client.messages.create({
     model:'claude-sonnet-5-6', max_tokens:4000, system:[{type:'text',text:SYSTEM,cache_control:{type:'ephemeral'}}],
@@ -54,26 +68,50 @@ export async function findBrand(name, client){
     messages:[{role:'user',content:name}],
   });
   if(reply.stop_reason!=='end_turn') throw new Error('no usable answer');
-  const {brand,confidence} = JSON.parse(reply.content.find(b=>b.type==='text').text);
-  return confidence==='certain' && BRANDS.includes(brand) ? brand : null;
+  const {maker,brand,confidence} = JSON.parse(reply.content.find(b=>b.type==='text').text);
+  const known = BRANDS.includes(brand);
+  return {
+    brand: confidence==='certain' && known ? brand : null,
+    // A maker we don't list yet: a hint about which brand to add next, never shown to visitors.
+    otherMaker: confidence!=='guess' && !known && maker.toLowerCase()!=='unknown' ? maker.slice(0,80) : null,
+  };
 }
 
 export default async function handler(req, res){
-  const send = (status, body, cache) => {
+  const send = (status, body, save) => {
     res.setHeader('Cache-Control','no-store');
-    if(cache) res.setHeader('Vercel-CDN-Cache-Control',`max-age=${cache}`);
+    if(save) res.setHeader('Vercel-CDN-Cache-Control','max-age=300'); // short, so corrections show quickly
     res.status(status).json(body);
   };
+  const none = {brand:null,confirmed:false};
+  // Never log the typed name or a secret.
+  const failed = (what,e) => console.error(what+' failed:', e?.status||e?.message||e?.name);
+
   // One tidy name and nothing else, so odd or oversized requests never reach the AI.
+  // Seven or more digits could be a phone number.
   const {name,...extra} = req.query;
   if(req.method!=='GET' || Object.keys(extra).length || typeof name!=='string'
-    || !/^[a-z0-9]+( [a-z0-9]+)*$/.test(name) || name.length<2 || name.length>60) return send(400,{brand:null});
-  if(!process.env.ANTHROPIC_API_KEY) return send(503,{brand:null});
-  try{
-    const brand = await findBrand(name, new Anthropic({timeout:4500,maxRetries:0}));
-    send(200,{brand},brand?30*DAY:DAY);
-  }catch(e){
-    console.error('brand lookup failed:', e?.status||e?.name); // never log the typed name or the key
-    send(503,{brand:null});
+    || !/^[a-z0-9]+( [a-z0-9]+)*$/.test(name) || name.length<2 || name.length>60
+    || name.replace(/\D/g,'').length>=7) return send(400,none);
+
+  const key = name.replace(/ /g,''); // "night rider" and "nightrider" are the same product
+  const useCatalogue = !!process.env.CATALOGUE_PASSWORD && key.length>1;
+  if(useCatalogue){
+    try{
+      const saved = await catalogue('product_lookup',{p_key:key});
+      if(BRANDS.includes(saved.brand)) return send(200,{brand:saved.brand,confirmed:saved.confirmed===true},true);
+      if(!saved.ask) return send(200,none); // known unknown, or today's AI limit is used up
+    }catch(e){ failed('catalogue lookup',e); }
   }
+
+  if(!process.env.ANTHROPIC_API_KEY) return send(503,none);
+  let found;
+  try{ found = await findBrand(name, new Anthropic({timeout:6000,maxRetries:0})); }
+  catch(e){ failed('AI lookup',e); return send(503,none); }
+
+  if(useCatalogue){
+    try{ await catalogue('product_save',{p_key:key,p_name:name,p_brand:found.brand,p_other_maker:found.otherMaker}); }
+    catch(e){ failed('catalogue save',e); }
+  }
+  send(200,{brand:found.brand,confirmed:false},true);
 }

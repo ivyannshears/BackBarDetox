@@ -16,7 +16,7 @@ A free, phone-friendly web tool that shows hairstylists who really owns the bran
 
 ## Project rules
 
-- **Brands, not products.** The app answers one question: who owns this brand? Never give a product its own card, list it on a category button, or research it. "Redken All Soft" is a product; typing it opens the Redken card. A brand with its own name keeps its own card even when a bigger company owns it (Pureology, Biolage).
+- **Brands, not products.** The app answers one question: who owns this brand? Never give a product its own card or list it on a category button. The only thing to research about a product is which brand makes it. "Redken All Soft" is a product; typing it opens the Redken card. A brand with its own name keeps its own card even when a bigger company owns it (Pureology, Biolage).
 - **Nothing fabricated or assumed.** Ownership data must be verified from real sources, never guessed.
   - For every brand added or changed, give the source link and the date checked in the plan and the commit message.
   - If ownership can't be verified, say "not verified". "No parent company found" is not proof of independence.
@@ -32,8 +32,12 @@ A free, phone-friendly web tool that shows hairstylists who really owns the bran
 - **`js/`, `css/` and `data/` are leftovers.** The page never loads them, and their data disagrees with the live data. Editing them changes nothing on the site.
 - **The source gate:** `gateBrand` is the only way brand data reaches the screen. An entry needs `source` (an https link), `sourceName` and `checked` (YYYY-MM-DD), or it shows as "Not verified" with no owner or score. Add `sourceType:"company"` when the source is the brand's own statement. Products and nicknames use `{sameAs:"main brand key"}`, which opens that brand's card.
 - **AI matches products to brands, nothing else.** When someone types a name we don't have, `askAIForBrand` asks `api/brand.js`, which runs on Vercel and picks a brand from its own `BRANDS` list or says it doesn't know. AI never supplies an owner, rating or source. A new brand in `KNOWN` must be added to `BRANDS` too. Never add Ivy Ann Shears to `BRANDS`.
+- **The product catalogue** is the Supabase table `product_names`. `api/brand.js` looks there first, then asks AI, then saves the answer, so unknowns shrink over time. Labels: `AI matched`, `Confirmed`, `Unknown`, `Not a product` (plus one `Counter` row for the limit of 200 AI lookups a day).
+  - `Confirmed` needs a page naming both the product and the brand, its link, the date, and the owner's yes.
+  - When the owner says "work the unknown list", research the most-searched `Unknown` and `AI matched` names and bring a table to approve. Never save from memory. `other_maker` hints at brands worth adding.
+  - Visitors can't reach the table. The helper uses two functions, `product_lookup` and `product_save`, with a password kept in Supabase's vault and in Vercel as `CATALOGUE_PASSWORD` (Production only). Never read or print it.
 - The AI key is `ANTHROPIC_API_KEY` in Vercel's settings. Never put it in the repo or in chat. With no key or credit, unknown names show as "Not verified".
-- **Supabase** handles sign-in and two tables: `brand_claims` and `brand_flags`. Its library is a fixed copy in `vendor/`, loaded in the background by `startPortal`. Search must keep working without it. The brand list is not stored there. The table setup and access rules are not in this repo, so don't assume what they are.
+- **Supabase** handles sign-in and claims and flags (`brand_claims`, `brand_flags`), and holds the product catalogue. Its library is a fixed copy in `vendor/`, loaded in the background by `startPortal`. Search must keep working without it. The brand list is not stored there. The table setup and access rules are not in this repo, so don't assume what they are.
 
 Main parts of `index.html` (search for the name):
 
