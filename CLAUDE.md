@@ -37,7 +37,7 @@ A free, phone-friendly web tool that shows hairstylists who really owns the bran
   - When the owner says "work the unknown list", research the most-searched `Unknown` and `AI matched` names and bring a table to approve. Never save from memory. `other_maker` hints at brands worth adding.
   - Visitors can't reach the table. The helper uses two functions, `product_lookup` and `product_save`, with a password kept in Supabase's vault and in Vercel as `CATALOGUE_PASSWORD` (Production only). Never read or print it.
 - The AI key is `ANTHROPIC_API_KEY` in Vercel's settings. Never put it in the repo or in chat. With no key or credit, unknown names show as "Not verified".
-- **Supabase** handles sign-in and claims and flags (`brand_claims`, `brand_flags`), and holds the product catalogue. Its library is a fixed copy in `vendor/`, loaded in the background by `startPortal`. Search must keep working without it. The brand list is not stored there. The table setup and access rules are not in this repo, so don't assume what they are.
+- **Supabase** handles sign-in and claims and flags (`brand_claims`, `brand_flags`), and holds the product catalogue. Its library is a fixed copy in `vendor/`, loaded in the background by `startPortal`. Search must keep working without it. The brand list is not stored there. The table setup and access rules are not in this repo, so look before assuming. Two rules to keep: people can change only their own display name, never their role, and claims, flags and card edits always start unreviewed, with only an admin able to approve them.
 
 Main parts of `index.html` (search for the name):
 
