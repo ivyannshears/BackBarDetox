@@ -304,6 +304,8 @@ input:focus,button:focus{outline:none}
 .own-brand{font-size:11px;line-height:1.6;font-weight:700;color:#8a5a20;background:#fff7e8;border:1px solid #ead2a4;border-radius:10px;padding:8px 10px;margin-bottom:12px}
 .source-line{font-size:11px;line-height:1.7;color:#6a5a40;margin:2px 0 12px}
 .source-line a,.unverified-note a{color:var(--green-accent);font-weight:700}
+.ai-note{font-size:12px;line-height:1.6;color:#5a4a30;background:var(--mist);border-radius:10px;padding:8px 10px;margin-bottom:12px}
+.pending-card{padding:18px}
 .unverified-note{font-size:12px;line-height:1.7;color:#5a4a30;background:var(--mist);border-radius:12px;padding:12px 14px;margin-bottom:12px}
 @keyframes slideUp{from{transform:translateX(-50%) translateY(100%)}to{transform:translateX(-50%) translateY(0)}}
 .about-handle{
@@ -625,7 +627,7 @@ input:focus,button:focus{outline:none}
       <span class="footer-name">BackBar <em>Detox</em></span>
     </div>
     <p style="font-size:11px;font-weight:800;color:var(--gold);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:1px">WHO OWNS YOUR SHELF?</p>
-    <p>Community powered · Built for stylists</p>
+    <p>AI powered · Community powered · Built for stylists</p>
     <button class="footer-about-btn" onclick="openAbout()">About &amp; How It Works</button><br>
     <button class="footer-about-btn" onclick="openDashboard()">Brand Portal / My Activity</button>
   </div>
@@ -672,7 +674,8 @@ input:focus,button:focus{outline:none}
 
     <div class="about-section">
       <h3>How It Works</h3>
-      <p>Search a brand or tap a category. We look it up in our own brand list. If we have a source for who owns it, the card shows the owner, a link to the source and the date we checked. If we don't, it says Not Verified. No login is needed to search.</p>
+      <p>Search a brand or tap a category. We look it up in our own brand list. If you type a product we don't recognise, AI works out which brand makes it, and can get that wrong. AI never decides who owns a brand: that comes only from sources we have checked. If we have a source for who owns it, the card shows the owner, a link to the source and the date we checked. If we don't, it says Not Verified. No login is needed to search.</p>
+      <p style="margin-top:10px">Names we don't recognise are sent to Anthropic, the company behind the AI, so please don't type personal details into the search box.</p>
     </div>
 
     <div class="about-rule"></div>
@@ -991,7 +994,7 @@ const INDIE_DIR = [
 ];
 
 // ── STATE ──────────────────────────────────────────────────
-const S = {results:[],votes:{},filter:'all',categories:[],currentCategory:null,brandIndex:{}};
+const S = {searchId:0,results:[],votes:{},filter:'all',categories:[],currentCategory:null,brandIndex:{}};
 
 
 // ── BRAND DOMAINS (for logo.dev) ─────────────────
@@ -3297,6 +3300,7 @@ function setFilter(f,el){
   renderResults();
 }
 function goSetup(){
+  S.searchId++; // drop any answer still on its way
   document.getElementById('setup').style.display='flex';
   document.getElementById('app').style.display='none';
   document.getElementById('brand-input').value='';
@@ -3360,10 +3364,54 @@ async function runLookup(brands, queryLabel){
 
   const asked=splitBrands(brands);
   S.wantsShears=S.currentCategory==='tools'||asked.some(b=>SHEARS_WORD.test(b));
-  S.results=asked.filter(b=>!SHEARS_ONLY.test(b)).map(b=>
-    gateBrand(b.replace(/(^|\s)\S/g,c=>c.toUpperCase()), S.brandIndex.get(compactBrandKey(b))));
+  const searchId=++S.searchId;
+  const found=asked.filter(b=>!SHEARS_ONLY.test(b)).map(b=>{
+    const data=S.brandIndex.get(compactBrandKey(b));
+    return {typed:b,data,card:gateBrand(b.replace(/(^|\s)\S/g,c=>c.toUpperCase()),data)};
+  });
+  // Only names someone typed, that we don't have, go to the AI. Never categories or shears.
+  const unknown=S.currentCategory?[]:found.filter(f=>!f.data&&canAskAI(f.typed)).slice(0,AI_MAX_NAMES);
+  unknown.forEach(f=>f.card.pending=true);
+  S.results=found.map(f=>f.card);
   document.getElementById('loading').style.display='none';
   renderResults();
+  if(!unknown.length) return;
+
+  await Promise.all(unknown.map(async f=>{
+    const brand=await askAIForBrand(f.typed);
+    delete f.card.pending;
+    const data=brand&&S.brandIndex.get(compactBrandKey(brand));
+    if(data){f.data=data;f.card=gateBrand(brand,data);f.matched=f.typed;}
+  }));
+  if(searchId!==S.searchId) return; // a newer search is on screen
+  const cards=new Map(); // one card per brand, in the order typed
+  found.forEach(f=>{
+    const id=f.data||f;
+    if(!cards.has(id)) cards.set(id,f.card);
+    if(f.matched) (cards.get(id).matched||=[]).push(f.matched);
+  });
+  S.results=[...cards.values()];
+  renderResults();
+}
+
+// ── AI: WHICH BRAND MAKES THIS PRODUCT? ────────────────────
+// The AI only names a brand from our own list (api/brand.js). Who owns that brand still comes
+// from KNOWN, through gateBrand. No answer, for any reason, means "Not verified".
+const AI_MAX_NAMES=5, AI_WAIT_MS=5000;
+function canAskAI(typed){
+  const name=normalizeBrandKey(typed);
+  return name.length>1&&name.length<=60&&!SHEARS_WORD.test(typed);
+}
+async function askAIForBrand(typed){
+  try{
+    const res=await fetch('/api/brand?name='+encodeURIComponent(normalizeBrandKey(typed)),{signal:AbortSignal.timeout(AI_WAIT_MS)});
+    const brand=res.ok?(await res.json()).brand:null;
+    return typeof brand==='string'&&!ownBrandNotice(brand)?brand:null;
+  }catch(e){return null;}
+}
+function matchedNote(r){
+  if(!r.matched) return '';
+  return `<div class="ai-note">You typed ${r.matched.map(m=>`"${esc(m)}"`).join(' and ')}. AI matched ${r.matched.length>1?'them':'it'} to ${esc(r.name)}.</div>`;
 }
 
 // ── RESEARCH LINK ──────────────────────────────────────────
@@ -3373,7 +3421,9 @@ function makeSearchUrl(name){
 
 // ── SUMMARY BANNER ─────────────────────────────────────────
 // Only brands rated 4+ are ever called independent. Unverified brands are counted separately.
-function buildSummary(results){
+function buildSummary(all){
+  const results=all.filter(r=>!r.pending);
+  if(!results.length) return {icon:'🔎',title:'Finding the brand…',sub:'Checking which brand makes this product.'};
   const total=results.length;
   const rated=results.filter(r=>!r.unverified);
   const unverified=total-rated.length;
@@ -3541,6 +3591,7 @@ function getFiltered(){
 
 // ── BUILD CARD ─────────────────────────────────────────────
 function buildCard(r,i){
+  if(r.pending) return `<div class="card pending-card" role="status"><div class="brand-name">${esc(r.name)}</div><div class="brand-sub">Finding the brand…</div></div>`;
   const tc=r.unverified?UNVERIFIED_DISPLAY:TIERS[r.tier];
   const wBadge=r.womenOwned?' · 👩 Woman-Owned':(r.womenFounded?' · 👩 Women-Founded':'');
   const bCert=r.bcorp?' · 🌿 B-Corp':'';
@@ -3567,7 +3618,7 @@ function buildCard(r,i){
       </div>
     </div>
     <div class="card-body">
-      ${ownBrandNotice(r.name)}
+      ${ownBrandNotice(r.name)}${matchedNote(r)}
       ${r.unverified?'':`<div class="score-bar-wrap">
         <div class="score-bar-label">
           <span class="sleft" style="color:${tc.color}">${tc.icon} ${tc.label}</span>

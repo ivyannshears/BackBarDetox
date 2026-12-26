@@ -1,0 +1,4 @@
+# Secrets and installed files never belong in this public repo
+.env*
+node_modules/
+.vercel
