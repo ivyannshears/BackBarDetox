@@ -1459,18 +1459,11 @@ const KNOWN = {
   "system professional":{owner:"Coty / KKR (PE)",tier:0,pe:true},
   "kadus professional": {owner:"Coty / KKR (PE)",tier:0,pe:true},
   "graham webb":        {owner:"Coty / KKR (PE)",tier:0,pe:true},
-  "koleston":           {owner:"Coty / KKR (PE) — Wella brand",tier:0,pe:true},
-  "illumina color":     {owner:"Coty / KKR (PE) — Wella brand",tier:0,pe:true},
 
   // ── L'ORÉAL ──────────────────────────────────────────────
   "loreal":             {displayName:"L'Oréal",owner:"L'Oréal (Euronext: OR)",tier:1,pe:false},
   "mizani":             {owner:"L'Oréal Professional Products",tier:1,pe:false},
   "shu uemura art of hair":{owner:"L'Oréal Professional Products",tier:1,pe:false},
-
-  // ── HENKEL ───────────────────────────────────────────────
-  "igora":              {owner:"Henkel AG — Schwarzkopf",tier:1,pe:false},
-  "blondme":            {owner:"Henkel AG — Schwarzkopf",tier:1,pe:false},
-  "bonacure":           {owner:"Henkel AG — Schwarzkopf",tier:1,pe:false},
 
   // ── KAO ──────────────────────────────────────────────────
   "john frieda":        {owner:"Kao Corporation (TYO: 4452)",tier:1,pe:false},
@@ -1481,7 +1474,6 @@ const KNOWN = {
   // ── PE-BACKED ─────────────────────────────────────────────
   "moroccanoil":        {owner:"General Atlantic (PE)",tier:0,pe:true},
   "kevin murphy":       {owner:"Permira (PE, acquired 2019)",tier:0,pe:true},
-  "r and co":           {displayName:"R+Co",owner:"L Catterton (LVMH-affiliated PE)",tier:0,pe:true},
   "unite":              {owner:"L Catterton (LVMH-affiliated PE)",tier:0,pe:true},
   "dphi":               {displayName:"dpHUE",owner:"Luxury Brand Partners (PE-backed)",tier:0,pe:true},
 
@@ -1571,10 +1563,6 @@ const KNOWN = {
                           alternatives:["Rizos Curls","Camille Rose","Kinky Curly"]},
   "deva curl":          {owner:"DevaCurl — investor-backed",tier:0,pe:true},
 
-  // ── TIGI / BED HEAD (Unilever) ────────────────────────────
-  "bed head":           {owner:"TIGI — Unilever brand",tier:1,pe:false},
-  "catwalk":            {owner:"TIGI — Unilever brand",tier:1,pe:false},
-
   // ── ORIBE (Kao Corporation) ───────────────────────────────
   // Already added above
 
@@ -1659,7 +1647,6 @@ const KNOWN = {
 
   // ── GARNIER (L'Oréal) ────────────────────────────────────
   "garnier":            {owner:"Garnier — L'Oréal (Euronext: OR), publicly traded",tier:1,pe:false},
-  "garnier fructis":    {owner:"Garnier — L'Oréal (Euronext: OR), publicly traded",tier:1,pe:false},
 
   // ── DPHI / LUXURY BRAND PARTNERS brands ──────────────────
   "v76 by vaughn":      {owner:"V76 by Vaughn — Luxury Brand Partners (PE-backed)",tier:0,pe:true},
@@ -1674,7 +1661,6 @@ const KNOWN = {
   "ion":                {owner:"Ion — Sally Beauty Holdings proprietary brand (NYSE: SBH)",tier:1,pe:false,
                           note:"Ion is a Sally Beauty Holdings house brand. Buying Ion means buying directly from the distributor.",
                           alternatives:["Davines","Oway","Framesi"]},
-  "ion color brilliance":{owner:"Ion — Sally Beauty Holdings proprietary brand",tier:1,pe:false},
 
   // ── HAIRTALK (German indie extensions) ───────────────────
   "hairtalk":           {owner:"hairtalk — Beauty Industry Group / L Catterton PE-backed",tier:0,pe:true,
@@ -1690,10 +1676,6 @@ const KNOWN = {
   "mydentity":          {displayName:"#mydentity",owner:"#mydentity — distributed by Henkel AG but founded by Guy Tang",tier:2,pe:false,
                           note:"Founded by celebrity colorist Guy Tang. Distribution deal with Henkel but ownership structure is partially independent. Complex — verify independently.",
                           alternatives:["Pulp Riot","Arctic Fox","Manic Panic"]},
-
-  // ── WELLA SHINEFINITY / ILLUMINA (KKR) ───────────────────
-  "shinefinity":        {owner:"KKR (investor-owned) — Wella Professional brand",tier:0,pe:true},
-  "color touch":        {owner:"KKR (investor-owned) — Wella Professional brand",tier:0,pe:true},
 
   // ── DIFIABA (independently owned) ────────────────────────
   "difiaba":            {displayName:"DiFiaba",owner:"DiFiaba — independently owned professional brand",tier:4,pe:false,indie:true,
@@ -1789,8 +1771,6 @@ const KNOWN = {
 
   // ── WELLA COMPANY BRANDS — CLARIFICATION ─────────────────
   // All of these are KKR investor-owned under Wella Company:
-  "opi gel":            {owner:"OPI — KKR investor-owned via Wella Company",tier:0,pe:true},
-  "color charm":        {owner:"Wella Color Charm — KKR investor-owned via Wella Company",tier:0,pe:true},
 
   // ── FREDERIC FEKKAI (L Catterton PE) ─────────────────────
   "frederic fekkai":    {displayName:"Frédéric Fekkai",owner:"Frédéric Fekkai — L Catterton (LVMH-affiliated PE)",tier:0,pe:true,
@@ -1896,11 +1876,6 @@ const KNOWN = {
                           alternatives:["Oway","Framesi","Davines"]},
   "oligo professionnel":{owner:"Oligo Professionnel — independently owned, Canada",tier:4,pe:false,indie:true},
 
-  // ── VIVIDS BY PRAVANA (Henkel) ────────────────────────────────
-  "vivids":             {owner:"Pravana Vivids — Henkel AG (publicly traded)",tier:1,pe:false,
-                          note:"Pravana's famous vivid color line is part of Henkel's professional portfolio since 2018.",
-                          alternatives:["Arctic Fox","Manic Panic","Celeb Luxury"]},
-
   // ── KEUNE HAIR COSMETICS (family-owned, Netherlands) ─────────
   "keune":              {owner:"Keune Hair Cosmetics — family-owned, Netherlands (Keune family since 1922)",tier:4,pe:false,indie:true,
                           note:"Fourth-generation family-owned Dutch professional hair care brand since 1922. No PE or corporate parent. One of the longest-standing indie professional brands.",
@@ -1910,9 +1885,6 @@ const KNOWN = {
   // ── WELLA PROFESSIONALS vs WELLA CONSUMER ─────────────────────
   // All Wella Company brands (Wella Pro, OPI, ghd, Clairol Pro, Sebastian, Nioxin) = KKR PE tier 0
   // Already covered in DB above
-
-  // ── COLOR GELS / REDKEN COVER FUSION (L'Oréal) ───────────────
-  "cover fusion":       {owner:"Redken Cover Fusion — L'Oréal Professional Products",tier:1,pe:false},
 
   // ── SCRUPLES HAIR CARE (independently owned) ─────────────────
   "scruples":           {owner:"Scruples Hair Care — independently owned, Minneapolis MN",tier:4,pe:false,indie:true,
@@ -2084,23 +2056,6 @@ const KNOWN = {
                           note:"Independent professional salon brand. No corporate parent identified.",
                           alternatives:["Davines","Surface Hair","Paul Mitchell"]},
 
-  // ── SCHWARZKOPF IGORA ROYAL (Henkel) ─────────────────────────
-  "igora royal":        {owner:"IGORA Royal — Henkel AG Schwarzkopf Professional",tier:1,pe:false},
-  "igora vibrance":     {owner:"IGORA Vibrance — Henkel AG Schwarzkopf Professional",tier:1,pe:false},
-
-  // ── WELLA KOLESTON PERFECT (KKR) ─────────────────────────────
-  "koleston perfect":   {owner:"Koleston Perfect — KKR investor-owned (Wella Company)",tier:0,pe:true},
-  "welloxon":           {owner:"Welloxon — KKR investor-owned (Wella Company)",tier:0,pe:true},
-
-  // ── MATRIX TOTAL RESULTS (L'Oréal) ───────────────────────────
-  "total results":      {owner:"Matrix Total Results — L'Oréal Professional Products",tier:1,pe:false},
-
-  // ── PAUL MITCHELL TEA TREE (Paul Mitchell — indie) ───────────
-  "tea tree":           {owner:"Tea Tree (Paul Mitchell brand) — independently owned, John Paul Mitchell Systems",tier:4,pe:false,indie:true},
-
-  // ── PRAVANA VIVIDS (Henkel) ───────────────────────────────────
-  "vivids":             {owner:"Pravana Vivids — Henkel AG (publicly traded)",tier:1,pe:false},
-
   // ── MYDENTITY (Guy Tang — Henkel distribution) ───────────────
   "mydentity":          {displayName:"#mydentity",owner:"#mydentity — distributed by Henkel AG, founded by Guy Tang",tier:2,pe:false,
                           note:"Founded by celebrity colorist Guy Tang. Distributed through Henkel's professional network. Ownership partially independent but Henkel has significant distribution control.",
@@ -2182,29 +2137,13 @@ const KNOWN = {
                           alternatives:["Davines","Surface Hair","Paul Mitchell"]},
   "fudge professional": {owner:"Fudge Professional — Henkel AG",tier:1,pe:false},
 
-  // ── BIOLAGE RAWREFINESSE (L'Oréal) ───────────────────────────
-  "rawrefinesse":       {owner:"Biolage R.A.W. — L'Oréal Professional Products",tier:1,pe:false},
-
-  // ── NIOXIN SCALP (KKR/Wella) ─────────────────────────────────
-  "nioxin scalp":       {owner:"Nioxin — KKR investor-owned (Wella Company brand)",tier:0,pe:true},
-
   // ── BROCATO (independently owned) ────────────────────────────
   "brocato":            {owner:"Brocato Professional — independently owned",tier:4,pe:false,indie:true,
                           note:"Independent professional hair care brand. No corporate parent or PE investors identified.",
                           alternatives:["Davines","Surface Hair","Paul Mitchell"]},
 
-  // ── JOICO K-PAK (Henkel) ─────────────────────────────────────
-  "k-pak":              {owner:"Joico K-PAK — Henkel AG (publicly traded)",tier:1,pe:false},
-
-  // ── SCHWARZKOPF OSIS (Henkel) ────────────────────────────────
-  "osis+":              {owner:"OSiS+ — Henkel AG Schwarzkopf Professional",tier:1,pe:false},
-  "osis":               {owner:"OSiS+ — Henkel AG Schwarzkopf Professional",tier:1,pe:false},
-
   // ── WELLA SYSTEM PROFESSIONAL (KKR) ─────────────────────────
   "sp":                 {displayName:"System Professional",owner:"System Professional (SP) — KKR investor-owned (Wella Company)",tier:0,pe:true},
-
-  // ── REDKEN ACIDIC BONDING (L'Oréal) ─────────────────────────
-  "acidic bonding concentrate":{owner:"Redken Acidic Bonding — L'Oréal Professional Products",tier:1,pe:false},
 
   // ── AVLON INDUSTRIES (Black-owned, independently held) ───────
   "avlon":              {owner:"Avlon Industries — Black-owned, privately held",tier:4,pe:false,indie:true,
@@ -2310,13 +2249,6 @@ const KNOWN = {
   "easihair pro":       {owner:"easihair pro — independently owned professional extensions",tier:4,pe:false,indie:true,
                           alternatives:["Drop Dead Extensions","Babe Hair","Hotheads"]},
 
-  // ── KENRA PLATINUM SILKENING MIST (Henkel) ────────────────────
-  "silkening mist":     {owner:"Kenra Professional — Henkel AG (publicly traded)",tier:1,pe:false},
-
-  // ── WELLA PROFESSIONALS INVIGO (KKR) ─────────────────────────
-  "invigo":             {owner:"Wella Professionals INVIGO — KKR investor-owned",tier:0,pe:true},
-  "enrich":             {owner:"Wella Professionals — KKR investor-owned",tier:0,pe:true},
-
   // ── LIVEDIN COLOR (independently owned) ──────────────────────
   "livedin color":      {owner:"Lively Hair Color — independently owned",tier:4,pe:false,indie:true,
                           alternatives:["Arctic Fox","Manic Panic","Celeb Luxury"]},
@@ -2336,17 +2268,6 @@ const KNOWN = {
   "overtone":           {owner:"oVertone — Henkel AG (acquired 2022)",tier:1,pe:false,indie:false,
                           note:"Was indie and popular. Acquired by Henkel in 2022.",
                           alternatives:["Arctic Fox","Manic Panic","Celeb Luxury"]},
-
-  // ── SCHWARZKOPF COLOR ULTIME (Henkel consumer) ───────────────
-  "color ultime":       {owner:"Color Ultime — Henkel AG consumer brand",tier:1,pe:false},
-
-  // ── LOREAL ELVIVE / TOTAL REPAIR (L'Oréal consumer) ──────────
-  "elvive":             {owner:"L'Oréal Elvive / EverPure — L'Oréal consumer division",tier:1,pe:false},
-  "everpure":           {owner:"L'Oréal EverPure — L'Oréal consumer division",tier:1,pe:false},
-
-  // ── DOVE INTENSE REPAIR (Unilever) ───────────────────────────
-  "dove intense repair":{owner:"Dove — Unilever (NYSE: UL)",tier:1,pe:false},
-  "dove hair":          {owner:"Dove — Unilever (NYSE: UL)",tier:1,pe:false},
 
   // ── SUAVE PROFESSIONALS (Unilever — sold to Yellow Wood) ──────
   "suave professionals":{owner:"Suave Professionals — Yellow Wood Partners (PE, acquired from Unilever 2023)",tier:0,pe:true,
@@ -2523,15 +2444,6 @@ const KNOWN = {
                           note:"Independent sustainable professional hair care brand. No corporate parent identified.",
                           alternatives:["Davines","Oway","Surface Hair"]},
 
-  // ── AFFIRM FIBER GUARD (Avlon Industries — Black-owned) ───────
-  "affirm":             {owner:"Affirm Fiber Guard — Avlon Industries (Black-owned, privately held)",tier:4,pe:false,indie:true},
-
-  // ── OLIVE OIL FOR NATURALS (Namaste Labs) ────────────────────
-  "olive oil for naturals":{owner:"Olive Oil for Naturals — Namaste Laboratories",tier:3,pe:false},
-
-  // ── TIGI ROCKAHOLIC (Unilever via TIGI) ──────────────────────
-  "rockaholic":         {owner:"TIGI Rockaholic — Unilever (via TIGI acquisition 2009)",tier:1,pe:false},
-
   // ── BIOTERA (Chattem / Sanofi) ────────────────────────────────
   "biotera":            {displayName:"Biotera",owner:"Biotera — Chattem / Sanofi (publicly traded)",tier:1,pe:false,
                           note:"Biotera is distributed by Chattem, a subsidiary of French pharmaceutical giant Sanofi.",
@@ -2596,28 +2508,8 @@ const KNOWN = {
   "salon selectives":   {owner:"Salon Selectives — Unilever (discontinued/sold, complex history)",tier:2,pe:false,
                           alternatives:["Davines","Surface Hair","Paul Mitchell"]},
 
-  // ── PANTENE PRO-V REPAIR & PROTECT (P&G) ──────────────────────
-  "pantene gold series":{owner:"Pantene Gold Series — Procter & Gamble (NYSE: PG)",tier:1,pe:false},
-
   // ── BOUNCE (Procter & Gamble) ────────────────────────────────
   "bounce":             {owner:"Bounce — Procter & Gamble (NYSE: PG)",tier:1,pe:false},
-
-  // ── CLAIROL NICE'N EASY (Wella/KKR) ──────────────────────────
-  "nice n easy":        {owner:"Nice'n Easy — Wella Company / KKR (investor-owned)",tier:0,pe:true},
-  "nice'n easy":        {owner:"Nice'n Easy — Wella Company / KKR (investor-owned)",tier:0,pe:true},
-
-  // ── GOLDWELL TOPCHIC (Kao) ───────────────────────────────────
-  "topchic":            {owner:"Goldwell Topchic — Kao Corporation (TYO: 4452)",tier:1,pe:false},
-
-  // ── MATRIX SOCOLOR (L'Oréal) ─────────────────────────────────
-  "socolor":            {owner:"Matrix SoColor — L'Oréal Professional Products",tier:1,pe:false},
-
-  // ── REDKEN CHROMATICS (L'Oréal) ──────────────────────────────
-  "chromatics":         {owner:"Redken Chromatics — L'Oréal Professional Products",tier:1,pe:false},
-
-  // ── SCHWARZKOPF FIBREPLEX (Henkel) ───────────────────────────
-  "fibreplex":          {owner:"Schwarzkopf Fibreplex — Henkel AG",tier:1,pe:false},
-  "olaplex bond multiplier equivalent":  {owner:"Schwarzkopf — Henkel AG",tier:1,pe:false},
 
   // ── GLOSS GENIUS (L Catterton — salon software) ───────────────
   "glossgenius":        {owner:"GlossGenius — L Catterton PE-backed",tier:0,pe:true,
@@ -2703,15 +2595,6 @@ const KNOWN = {
                           note:"Clean beauty brand with PE investor backing. Not independently owned.",
                           alternatives:["Davines","Oway","Innersense"]},
 
-  // ── REDKEN FRIZZ DISMISS (L'Oréal) ───────────────────────────
-  "frizz dismiss":      {owner:"Redken Frizz Dismiss — L'Oréal Professional Products",tier:1,pe:false},
-
-  // ── MATRIX BRASS OFF (L'Oréal) ───────────────────────────────
-  "brass off":          {owner:"Matrix Brass Off — L'Oréal Professional Products",tier:1,pe:false},
-
-  // ── DOVE OXYGEN MOISTURE (Unilever) ──────────────────────────
-  "dove oxygen":        {owner:"Dove — Unilever (NYSE: UL)",tier:1,pe:false},
-
   // ── SUKI SKINCARE / HAIR (independently owned) ────────────────
   "suki":               {owner:"Suki Skincare — independently owned",tier:4,pe:false,indie:true,
                           alternatives:["Davines","Innersense","Surface Hair"]},
@@ -2727,9 +2610,6 @@ const KNOWN = {
                           alternatives:["Design Essentials","Avlon","Luster Products"]},
   "jamaican mango and lime":{owner:"Jamaican Mango & Lime — independently owned",tier:4,pe:false,indie:true},
 
-  // ── DARK AND LOVELY AU NATURALE (L'Oréal) ────────────────────
-  "dark and lovely au naturale":{owner:"Dark & Lovely Au Naturale — L'Oréal (SoftSheen-Carson)",tier:1,pe:false},
-
   // ── MOTIONS HAIR (Alberto-Culver/Unilever) ────────────────────
   "motions hair":       {owner:"Motions Professional — complex, previously Alberto-Culver/Unilever",tier:2,pe:false,
                           note:"Textured hair brand with complex ownership history through Alberto-Culver and Unilever sales.",
@@ -2739,34 +2619,12 @@ const KNOWN = {
   "worlds of curls":    {owner:"World of Curls — independently owned",tier:4,pe:false,indie:true,
                           alternatives:["Camille Rose","Curl Junkie","Ouidad"]},
 
-  // ── KINKY CURLY KNOT TODAY (Kinky Curly brand) ────────────────
-  "knot today":         {owner:"Kinky Curly (Knot Today) — independently owned",tier:4,pe:false,indie:true},
-
   // ── ECO STYLER (Wella/KKR? — verify) ──────────────────────────
   "eco styler":         {owner:"Ecoco / Eco Styler — independently owned",tier:4,pe:false,indie:true,
                           note:"Eco Styler gel brand by Ecoco. Appears to be independently owned. No corporate parent identified.",
                           alternatives:["Camille Rose","Ouidad","Jessicurl"]},
-  "eco gel":            {owner:"Eco Styler Gel — Ecoco, independently owned",tier:4,pe:false,indie:true},
-
-  // ── GOT2B (Henkel/Schwarzkopf) ───────────────────────────────
-  "got2b glued":        {owner:"got2b — Henkel AG Schwarzkopf consumer brand",tier:1,pe:false},
-
-  // ── AUSSIE MIRACLE MOIST (P&G) ───────────────────────────────
-  "aussie miracle":     {owner:"Aussie — Procter & Gamble (NYSE: PG)",tier:1,pe:false},
-
-  // ── JOICO DEFY DAMAGE (Henkel) ───────────────────────────────
-  "defy damage":        {owner:"Joico Defy Damage — Henkel AG",tier:1,pe:false},
-
-  // ── SEXY HAIR BIG SEXY (Henkel) ──────────────────────────────
-  "big sexy hair":      {owner:"Big Sexy Hair — Henkel AG (acquired 2014)",tier:1,pe:false},
-  "healthy sexy hair":  {owner:"Healthy Sexy Hair — Henkel AG",tier:1,pe:false},
-
-  // ── ALTERNA MY HAIR MY CANVAS (Henkel) ───────────────────────
-  "my hair my canvas":  {owner:"Alterna My Hair My Canvas — Henkel AG",tier:1,pe:false},
 
   // ── KERASTASE CHRONOLOGISTE (L'Oréal) ────────────────────────
-  "chronologiste":      {owner:"Kérastase Chronologiste — L'Oréal Professional Products",tier:1,pe:false},
-  "nutritive":          {owner:"Kérastase Nutritive — L'Oréal Professional Products",tier:1,pe:false},
 
 
   // ═══════════════════════════════════════════════════════════
@@ -2777,21 +2635,16 @@ const KNOWN = {
   "cnd":                {displayName:"CND",owner:"CND (Creative Nail Design) — Revlon Professional Brands",tier:2,pe:false,
                           note:"Founded in 1979 in San Diego. Now part of Revlon Professional's portfolio. Revlon emerged from Chapter 11 bankruptcy in 2023, making ownership complex but still corporate.",
                           alternatives:["Zoya","ORLY","Gelish"]},
-  "creative nail design":{owner:"CND — Revlon Professional Brands",tier:2,pe:false},
-  "cnd shellac":        {displayName:"CND Shellac",owner:"CND Shellac — Revlon Professional Brands",tier:2,pe:false},
-  "cnd vinylux":        {displayName:"CND Vinylux",owner:"CND Vinylux — Revlon Professional Brands",tier:2,pe:false},
 
   // ── ESSIE (L'Oréal) ──────────────────────────────────────────
   "essie":              {owner:"Essie — L'Oréal (Euronext: OR, acquired 2010)",tier:1,pe:false,womenFounded:true,
                           note:"Founded by Essie Weingarten in 1981. Acquired by L'Oréal in 2010. A woman-founded brand now fully corporate-owned.",
                           alternatives:["Zoya","ORLY","Deborah Lippmann"]},
-  "essie gel couture":  {owner:"Essie Gel Couture — L'Oréal",tier:1,pe:false},
 
   // ── SALLY HANSEN (Coty — NYSE: COTY) ─────────────────────────
   "sally hansen":       {owner:"Sally Hansen — Coty Inc. (NYSE: COTY, acquired 2007 from Del Labs)",tier:1,pe:false,
                           note:"Sally Hansen the woman founded the brand in the 1940s. Sold multiple times. Coty acquired it in 2007. Now part of a publicly traded beauty conglomerate.",
                           alternatives:["Zoya","ORLY","Butter London"]},
-  "sally hansen miracle gel":{owner:"Sally Hansen — Coty Inc. (NYSE: COTY)",tier:1,pe:false},
 
   // ── ZOYA (Art of Beauty — independently owned) ───────────────
   "zoya":               {owner:"Zoya — Art of Beauty, Inc., independently owned (Zoya & Michael Reyzis)",tier:5,pe:false,indie:true,womenOwned:true,
@@ -2924,10 +2777,6 @@ const KNOWN = {
                           note:"Independent color depositing and gem lites brand. No corporate parent or PE investors identified.",
                           alternatives:["Arctic Fox","Manic Panic","Overtone"]},
 
-  // ── GOLDWELL NECTAYA (Kao) ───────────────────────────────────
-  "nectaya":            {owner:"Goldwell Nectaya — Kao Corporation (TYO: 4452)",tier:1,pe:false,
-                          note:"Goldwell's ammonia-free color line under Kao Corporation."},
-
   // ── REDKEN COVER FUSION already covered ──────────────────────
 
   // ─── SALERM COSMETICS (independently owned, Spain) ───────────
@@ -2936,53 +2785,16 @@ const KNOWN = {
                           alternatives:["Framesi","Davines","Oway"]},
   "salerm cosmetics":   {owner:"Salerm Cosmetics — independently owned, Spain",tier:4,pe:false,indie:true},
 
-  // ── REVLON COLORSILK (Revlon consumer) ───────────────────────
-  "colorsilk":          {owner:"ColorSilk — Revlon consumer brand (complex post-bankruptcy)",tier:2,pe:false},
-  "revlon colorsilk":   {owner:"ColorSilk — Revlon consumer brand",tier:2,pe:false},
-
-  // ── GARNIER NUTRISSE (L'Oréal consumer) ──────────────────────
-  "garnier nutrisse":   {owner:"Garnier Nutrisse — L'Oréal consumer division",tier:1,pe:false},
-
-  // ── L'OREAL SUPERIOR PREFERENCE (L'Oréal consumer) ───────────
-  "superior preference":{owner:"L'Oréal Superior Preference — L'Oréal consumer division",tier:1,pe:false},
-  "loreal preference":  {owner:"L'Oréal Preference — L'Oréal consumer division",tier:1,pe:false},
-
-  // ── SCHWARZKOPF KERATIN COLOR (Henkel consumer) ──────────────
-  "keratin color":      {owner:"Schwarzkopf Keratin Color — Henkel AG consumer brand",tier:1,pe:false},
-
-  // ── JOICO LUMISHINE (Henkel) ──────────────────────────────────
-  "lumishine":          {owner:"Joico LumiShine — Henkel AG",tier:1,pe:false},
-
-  // ── MATRIX LIGHT MASTER (L'Oréal) ─────────────────────────────
-  "light master":       {owner:"Matrix Light Master — L'Oréal Professional Products",tier:1,pe:false},
-
-  // ── WELLA BLONDOR (KKR) ───────────────────────────────────────
-  "blondor":            {owner:"Wella Blondor — KKR investor-owned (Wella Company)",tier:0,pe:true},
-
-  // ── SCHWARZKOPF BLONDME (Henkel) ─────────────────────────────
-  "blondme":            {owner:"BlondMe — Henkel AG Schwarzkopf Professional",tier:1,pe:false},
-
-  // ── PAUL MITCHELL FLASH FINISH (indie) ────────────────────────
-  "flash finish":       {owner:"Paul Mitchell Flash Finish — independently owned",tier:4,pe:false,indie:true},
-
   // ── KERACOLOR (independently owned) ──────────────────────────
   "keracolor":          {owner:"Keracolor — independently owned color depositing brand",tier:4,pe:false,indie:true,
                           note:"Independent color depositing conditioner brand. No corporate parent or PE investors identified.",
                           alternatives:["Arctic Fox","Celeb Luxury","Manic Panic"]},
 
-  // ── COLOR RADIANCE / COLORANCE (Goldwell/Kao) ────────────────
-  "colorance":          {owner:"Goldwell Colorance — Kao Corporation (TYO: 4452)",tier:1,pe:false},
-
   // ── LISAPLEX (Lisa Cosmetic — independently owned, Italy) ─────
-  "lisaplex":           {owner:"Lisap Milano — independently owned, Italy",tier:4,pe:false,indie:true,
-                          note:"Italian independent professional hair care and color brand. No corporate parent or PE investors identified.",
-                          alternatives:["Framesi","Davines","Alfaparf"]},
   "lisap":              {displayName:"Lisap Milano",owner:"Lisap Milano — independently owned, Italy",tier:4,pe:false,indie:true},
   "lisap milano":       {displayName:"Lisap Milano",owner:"Lisap Milano — independently owned, Italy",tier:4,pe:false,indie:true},
 
   // ── JOICO VERO K-PAK (Henkel) ────────────────────────────────
-  "vero k-pak":         {owner:"Joico Vero K-PAK — Henkel AG",tier:1,pe:false},
-  "vero":               {owner:"Joico Vero — Henkel AG",tier:1,pe:false},
 
 
   // ═══════════════════════════════════════════════════════════
@@ -3101,9 +2913,6 @@ const KNOWN = {
   "slmd skincare":      {owner:"SLMD Skincare — independently owned, founded by Dr. Sandra Lee",tier:4,pe:false,indie:true,
                           alternatives:["Dermalogica","Aveda","Surface Hair"]},
 
-  // ── CELEB LUXURY (independently owned) — update/add alias ────
-  "celeb luxury gems":  {owner:"Celeb Luxury — independently owned",tier:4,pe:false,indie:true},
-
   // ── SUNDAY II SUNDAY (Black woman-owned) ─────────────────────
   "sunday ii sunday":   {displayName:"Sunday II Sunday",owner:"Sunday II Sunday — Black woman-founded, independently owned",tier:5,pe:false,indie:true,womenOwned:true,
                           note:"Founded by Keenan Beasley, a Black woman entrepreneur. Clean scalp care for active women. Independently owned and operated.",
@@ -3123,10 +2932,6 @@ const KNOWN = {
   "doux":               {displayName:"DOUX",owner:"DOUX — Black woman-founded, independently owned (Emileigh Nguyen & TaNeika Driver-Moultrie)",tier:5,pe:false,indie:true,womenOwned:true,
                           note:"Co-founded by Black women Emileigh Nguyen and TaNeika Driver-Moultrie. Clean natural hair care. Independently owned and operated.",
                           alternatives:["Camille Rose","Eden Bodyworks","Kinky Curly"]},
-
-  // ── DAVINES GROUP BRANDS ─────────────────────────────────────
-  "oi":                 {owner:"Davines OI — Davines Group (B-Corp, family-owned Italy)",tier:5,pe:false,indie:true},
-  "naturaltech":        {owner:"NaturalTech — Davines Group (B-Corp, family-owned Italy)",tier:5,pe:false,indie:true},
 
   // ── RUSK (Revlon complex) ─────────────────────────────────────
   "rusk":               {owner:"Rusk — Transom Capital Group PE (via Beauty Quest Group, acquired from Conair 2019)",tier:0,pe:true,
@@ -3152,9 +2957,6 @@ const KNOWN = {
                           alternatives:["Davines","Paul Mitchell","Surface Hair"]},
   "cnd":                {displayName:"CND",owner:"CND (Creative Nail Design) — Revlon Group Holdings (lender-owned post-bankruptcy 2023)",tier:3,pe:false,
                           note:"Professional nail brand under Revlon Group Holdings. Revlon exited Chapter 11 in 2023 and is now privately held by former lenders."},
-  "cnd shellac":        {displayName:"CND Shellac",owner:"CND Shellac — Revlon Group Holdings (lender-owned)",tier:3,pe:false},
-  "cnd vinylux":        {displayName:"CND Vinylux",owner:"CND Vinylux — Revlon Group Holdings (lender-owned)",tier:3,pe:false},
-  "creative nail design":{owner:"CND — Revlon Group Holdings (lender-owned post-bankruptcy 2023)",tier:3,pe:false},
 
 
   // ── DANGER JONES (independently owned — David & Alexis Thurston, LA) ─
@@ -3178,9 +2980,6 @@ const KNOWN = {
   // ── OVERTONE ─────────────────────────────────────────────
   "overtone":           {owner:"Henkel AG (acquired 2022)",tier:1,pe:false,indie:false,
                           note:"Was indie and popular. Acquired by Henkel in 2022. Now fully corporate-owned."},
-
-  // ── WELLA EIMI ───────────────────────────────────────────
-  "eimi":               {displayName:"Wella EIMI",owner:"Coty (corporate-owned) — Wella brand",tier:0,pe:true},
 
   // ── PAUL LABS / SEXY HAIR ────────────────────────────────
   "sexy hair":          {owner:"Henkel AG (acquired via Zotos Professional)",tier:1,pe:false},
@@ -3333,6 +3132,73 @@ const KNOWN = {
   "k18 hair": {sameAs:"k18"},
   "davines oi": {sameAs:"davines"},
   "pulp riot hair": {sameAs:"pulp riot"},
+
+  // Products confirmed to belong to a brand above, each on a page naming both (2026-12-26)
+  "pantene": {owner:"Procter & Gamble (NYSE: PG)",tier:1},
+  "koleston": {sameAs:"wella"},
+  "koleston perfect": {sameAs:"wella"},
+  "illumina color": {sameAs:"wella"},
+  "shinefinity": {sameAs:"wella"},
+  "color touch": {sameAs:"wella"},
+  "color charm": {sameAs:"wella"},
+  "invigo": {sameAs:"wella"},
+  "blondor": {sameAs:"wella"},
+  "eimi": {sameAs:"wella"},
+  "igora": {sameAs:"schwarzkopf"},
+  "igora royal": {sameAs:"schwarzkopf"},
+  "igora vibrance": {sameAs:"schwarzkopf"},
+  "blondme": {sameAs:"schwarzkopf"},
+  "bonacure": {sameAs:"schwarzkopf"},
+  "osis+": {sameAs:"schwarzkopf"},
+  "osis": {sameAs:"schwarzkopf"},
+  "fibreplex": {sameAs:"schwarzkopf"},
+  "keratin color": {sameAs:"schwarzkopf"},
+  "bed head": {sameAs:"tigi"},
+  "catwalk": {sameAs:"tigi"},
+  "rockaholic": {sameAs:"tigi"},
+  "vivids": {sameAs:"pravana"},
+  "cover fusion": {sameAs:"redken"},
+  "acidic bonding concentrate": {sameAs:"redken"},
+  "chromatics": {sameAs:"redken"},
+  "frizz dismiss": {sameAs:"redken"},
+  "total results": {sameAs:"matrix"},
+  "socolor": {sameAs:"matrix"},
+  "brass off": {sameAs:"matrix"},
+  "tea tree": {sameAs:"paul mitchell"},
+  "biolage raw": {sameAs:"biolage"},
+  "k-pak": {sameAs:"joico"},
+  "vero k-pak": {sameAs:"joico"},
+  "silkening mist": {sameAs:"kenra"},
+  "nice n easy": {sameAs:"clairol"},
+  "nice'n easy": {sameAs:"clairol"},
+  "topchic": {sameAs:"goldwell"},
+  "colorance": {sameAs:"goldwell"},
+  "my hair my canvas": {sameAs:"alterna"},
+  "chronologiste": {sameAs:"kerastase"},
+  "nutritive": {sameAs:"kerastase"},
+  "naturaltech": {sameAs:"davines"},
+  "r and co": {sameAs:"r+co"},
+  "ion color brilliance": {sameAs:"ion"},
+  "nioxin scalp": {sameAs:"nioxin"},
+  "opi gel": {sameAs:"opi"},
+  "dove intense repair": {sameAs:"dove"},
+  "dove hair": {sameAs:"dove"},
+  "dove oxygen": {sameAs:"dove"},
+  "garnier fructis": {sameAs:"garnier"},
+  "garnier nutrisse": {sameAs:"garnier"},
+  "loreal preference": {sameAs:"loreal"},
+  "essie gel couture": {sameAs:"essie"},
+  "sally hansen miracle gel": {sameAs:"sally hansen"},
+  "cnd shellac": {sameAs:"cnd"},
+  "cnd vinylux": {sameAs:"cnd"},
+  "creative nail design": {sameAs:"cnd"},
+  "aussie miracle": {sameAs:"aussie"},
+  "celeb luxury gems": {sameAs:"celeb luxury"},
+  "revlon colorsilk": {sameAs:"revlon"},
+  "dark and lovely au naturale": {sameAs:"dark and lovely"},
+  "big sexy hair": {sameAs:"sexy hair"},
+  "healthy sexy hair": {sameAs:"sexy hair"},
+  "pantene gold series": {sameAs:"pantene"},
 };
 
 // Build index immediately so it's ready before any user interaction
@@ -3395,7 +3261,8 @@ function validSource(data){
 function gateBrand(typedName,data){
   const source=validSource(data);
   if(!source||!data.owner||!TIERS[data.tier]){
-    return {name:typedName,unverified:true,researchUrl:makeSearchUrl(typedName)};
+    const name=data?.displayName||typedName;
+    return {name,unverified:true,researchUrl:makeSearchUrl(name)};
   }
   return {
     name:data.displayName||typedName, owner:data.owner, tier:data.tier, note:data.note||'',
@@ -3414,6 +3281,7 @@ function initBrandIndex(){
   S.brandIndex=new Map();
   Object.entries(KNOWN).forEach(([key,data])=>{
     const main=data.sameAs&&KNOWN[data.sameAs];
+    if(main&&!main.displayName) main.displayName=data.sameAs.replace(/(^|\s)\S/g,c=>c.toUpperCase());
     // A product or nickname opens its brand's own card, never a card of its own.
     [key,data.displayName,...(data.aliases||[])].filter(Boolean)
       .forEach(k=>S.brandIndex.set(compactBrandKey(k),main||data));
