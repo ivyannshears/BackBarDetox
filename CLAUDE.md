@@ -16,6 +16,7 @@ A free, phone-friendly web tool that shows hairstylists who really owns the bran
 
 ## Project rules
 
+- **Brands, not products.** The app answers one question: who owns this brand? Never give a product its own card, list it on a category button, or research it. "Redken All Soft" is a product; typing it opens the Redken card. A brand with its own name keeps its own card even when a bigger company owns it (Pureology, Biolage).
 - **Nothing fabricated or assumed.** Ownership data must be verified from real sources, never guessed.
   - For every brand added or changed, give the source link and the date checked in the plan and the commit message.
   - If ownership can't be verified, say "not verified". "No parent company found" is not proof of independence.
@@ -29,7 +30,7 @@ A free, phone-friendly web tool that shows hairstylists who really owns the bran
 
 - **`index.html` is the entire live app**: styles, page, brand data and logic, in plain HTML/CSS/JavaScript. There is no build step and nothing to install.
 - **`js/`, `css/` and `data/` are leftovers.** The page never loads them, and their data disagrees with the live data. Editing them changes nothing on the site.
-- **The source gate:** `gateBrand` is the only way brand data reaches the screen. An entry needs `source` (an https link), `sourceName` and `checked` (YYYY-MM-DD), or it shows as "Not verified" with no owner or score. Add `sourceType:"company"` when the source is the brand's own statement. Product lines can use `{sameAs:"main brand key"}` to share a source.
+- **The source gate:** `gateBrand` is the only way brand data reaches the screen. An entry needs `source` (an https link), `sourceName` and `checked` (YYYY-MM-DD), or it shows as "Not verified" with no owner or score. Add `sourceType:"company"` when the source is the brand's own statement. Products and nicknames use `{sameAs:"main brand key"}`, which opens that brand's card.
 - There is no AI lookup. Brands not in the list show as "Not verified".
 - **Supabase** handles sign-in and two tables: `brand_claims` and `brand_flags`. Its library is a fixed copy in `vendor/`, loaded in the background by `startPortal`. Search must keep working without it. The brand list is not stored there. The table setup and access rules are not in this repo, so don't assume what they are.
 
@@ -37,7 +38,7 @@ Main parts of `index.html` (search for the name):
 
 | Name | What it holds |
 |---|---|
-| `KNOWN` | Brand ownership entries, including nicknames and product lines |
+| `KNOWN` | Brand ownership entries, plus nicknames and products that point to their brand |
 | `TIERS`, `TIER_WHY` | The ratings and their explanations |
 | `CAT_BRANDS` | Brands shown for each category button |
 | `INDIE_DIR`, `SPONSORED` | Which brands can be suggested, and when (facts come from `KNOWN`) |
