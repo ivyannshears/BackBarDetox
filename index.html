@@ -300,6 +300,8 @@ input:focus,button:focus{outline:none}
   max-height:88vh;overflow-y:auto;
   animation:slideUp .3s ease
 }
+.vote-msg{font-size:11px;color:#6a5a40;margin-top:8px;text-align:center}
+.own-brand{font-size:11px;line-height:1.6;font-weight:700;color:#8a5a20;background:#fff7e8;border:1px solid #ead2a4;border-radius:10px;padding:8px 10px;margin-bottom:12px}
 .source-line{font-size:11px;line-height:1.7;color:#6a5a40;margin:2px 0 12px}
 .source-line a,.unverified-note a{color:var(--green-accent);font-weight:700}
 .unverified-note{font-size:12px;line-height:1.7;color:#5a4a30;background:var(--mist);border-radius:12px;padding:12px 14px;margin-bottom:12px}
@@ -609,9 +611,7 @@ input:focus,button:focus{outline:none}
       </div>
       <div class="loading-title">Detoxing your shelf...</div>
       <div class="loading-sub" id="loading-sub">
-        Tracing ownership structures<br>
-        Checking corporate ownership records<br>
-        Finding indie alternatives
+        Looking up your brands
       </div>
     </div>
     <div id="cards"></div>
@@ -625,7 +625,7 @@ input:focus,button:focus{outline:none}
       <span class="footer-name">BackBar <em>Detox</em></span>
     </div>
     <p style="font-size:11px;font-weight:800;color:var(--gold);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:1px">WHO OWNS YOUR SHELF?</p>
-    <p>AI-powered · Community verified · Built for stylists</p>
+    <p>Community powered · Built for stylists</p>
     <button class="footer-about-btn" onclick="openAbout()">About &amp; How It Works</button><br>
     <button class="footer-about-btn" onclick="openDashboard()">Brand Portal / My Activity</button>
   </div>
@@ -651,33 +651,42 @@ input:focus,button:focus{outline:none}
 
     <div class="about-section">
       <h3>What This Is</h3>
-      <p>BackBar Detox is a free tool for hairstylists and beauty professionals to reveal who actually owns the brands on their back bar — corporate investors, large publicly traded companies, or truly independent businesses. Because who profits from your shelf matters.</p>
+      <p>BackBar Detox is a free tool for hairstylists and beauty professionals to reveal who actually owns the brands on their back bar — investors, publicly traded companies, or independent businesses. Because who profits from your shelf matters.</p>
     </div>
 
     <div class="about-rule"></div>
 
     <div class="about-section">
       <h3>The Rating System</h3>
-      <div class="tier-row"><div class="tier-icon">🚩</div><div class="tier-text"><strong>Investor Owned</strong> — Owned by corporate investors (private equity). Returns for shareholders come before your craft or your clients.</div></div>
-      <div class="tier-row"><div class="tier-icon">🏢</div><div class="tier-text"><strong>Publicly Traded</strong> — Owned by a public corporation (L'Oréal, Coty, Henkel, Unilever). Quarterly earnings drive decisions.</div></div>
-      <div class="tier-row"><div class="tier-icon">⚠️</div><div class="tier-text"><strong>Recently Acquired</strong> — Ownership has changed recently. May have been indie when you fell in love with it.</div></div>
-      <div class="tier-row"><div class="tier-icon">🔵</div><div class="tier-text"><strong>Large Private</strong> — Held by a larger private company or founding family. Not PE-backed, but not truly independent.</div></div>
-      <div class="tier-row"><div class="tier-icon">✅</div><div class="tier-text"><strong>Independent</strong> — No corporate parent or outside investors found. These brands reinvest in quality and stylist support.</div></div>
-      <div class="tier-row"><div class="tier-icon">⭐</div><div class="tier-text"><strong>Indie / Women-Owned</strong> — The gold standard. Independently owned and woman-led or B-Corp certified. Every dollar stays in independent hands.</div></div>
+      <div class="tier-row"><div class="tier-icon">🚩</div><div class="tier-text"><strong>Investor Owned</strong> — A private equity or investment firm owns or controls the brand.</div></div>
+      <div class="tier-row"><div class="tier-icon">🏢</div><div class="tier-text"><strong>Publicly Traded</strong> — The brand is, or belongs to, a company whose shares trade on a stock market.</div></div>
+      <div class="tier-row"><div class="tier-icon">⚠️</div><div class="tier-text"><strong>Recently Acquired</strong> — The brand has recently been sold or taken on a significant new investor.</div></div>
+      <div class="tier-row"><div class="tier-icon">🔵</div><div class="tier-text"><strong>Large Private</strong> — Owned by a large private company or family. Not publicly traded, but not a small independent.</div></div>
+      <div class="tier-row"><div class="tier-icon">✅</div><div class="tier-text"><strong>Independent</strong> — Owned by its founders, family or team, with no parent company, according to the source shown.</div></div>
+      <div class="tier-row"><div class="tier-icon">⭐</div><div class="tier-text"><strong>Indie / Women-Owned</strong> — Independent, and also women-owned or a certified B Corp.</div></div>
+      <div class="tier-row"><div class="tier-icon">❔</div><div class="tier-text"><strong>Not Verified</strong> — We don't have a source yet, so we show no owner and no score. It does not mean independent.</div></div>
+      <p style="margin-top:10px">The independence score is our own simple scale, set by the rating. It does not measure product quality.</p>
     </div>
 
     <div class="about-rule"></div>
 
     <div class="about-section">
       <h3>How It Works</h3>
-      <p>Known brands resolve instantly from our curated database of 60+ professional beauty brands with sourced ownership data. Unknown brands are researched in real time via AI. Community voting lets working stylists confirm or flag any rating. No login required — works in any mobile browser.</p>
+      <p>Search a brand or tap a category. We look it up in our own brand list. If we have a source for who owns it, the card shows the owner, a link to the source and the date we checked. If we don't, it says Not Verified. No login is needed to search.</p>
     </div>
 
     <div class="about-rule"></div>
 
     <div class="about-section">
-      <h3>Data Sources</h3>
-      <p>Ownership data sourced from WWD, Beauty Inc, corporate acquisition records, investor portfolio disclosures, SEC filings, and company press releases 2020–2025. Always verify independently for business decisions.</p>
+      <h3>Community Powered</h3>
+      <p>Stylists know this industry best. Flag anything that looks wrong, or send proof with the button on any card. Submissions don't change a rating by themselves: every ownership claim still needs a source.</p>
+    </div>
+
+    <div class="about-rule"></div>
+
+    <div class="about-section">
+      <h3>Who Runs This</h3>
+      <p>The owner of this app also owns Ivy Ann Shears, which is suggested here for shears and marked Sponsored. Ownership can change after the date shown, so check the source before making business decisions.</p>
     </div>
 
     <div class="about-rule"></div>
@@ -686,7 +695,7 @@ input:focus,button:focus{outline:none}
       <div class="about-sister-icon">🩺</div>
       <div class="about-sister-text">
         <strong>Also check out HonestDoc</strong>
-        <span>Find independent, non-corporate-owned healthcare providers near you</span>
+        <span>Our sister project for finding healthcare providers</span>
       </div>
     </div>
 
@@ -709,7 +718,7 @@ input:focus,button:focus{outline:none}
   <div class="portal-body">
     <div class="portal-field"><label>Email</label><input id="auth-email" type="email" placeholder="you@brand.com"></div>
     <div class="portal-field"><label>Password</label><input id="auth-password" type="password" placeholder="At least 6 characters"></div>
-    <p class="portal-help">Your public app never needs to show an email address. Brand owners can use this portal to submit verification privately.</p>
+    <p class="portal-help">Brand owners and stylists can use this portal to send in proof and track what they submitted.</p>
     <div class="portal-actions">
       <button class="portal-submit" onclick="signInUser()">Sign In</button>
       <button class="portal-muted" onclick="signUpUser()">Create Account</button>
@@ -748,7 +757,7 @@ input:focus,button:focus{outline:none}
   <div class="portal-head">
     <div>
       <h3>My Claims & Flags</h3>
-      <p>Track the brands you’ve verified, flagged, or claimed.</p>
+      <p>Track the brands you’ve confirmed, flagged, or claimed.</p>
     </div>
     <button class="portal-close" onclick="closePortalModals()">✕</button>
   </div>
@@ -846,7 +855,7 @@ async function requireUser(){
 }
 function openClaimModal(brandName){
   document.getElementById('claim-brand-name').value=brandName;
-  document.getElementById('claim-subtitle').textContent=`Submit a private claim, correction, or card edit for ${brandName}.`;
+  document.getElementById('claim-subtitle').textContent=`Submit a claim, correction, or card edit for ${brandName}.`;
   ['claim-website','claim-proof','claim-image','claim-description','claim-note'].forEach(id=>document.getElementById(id).value='');
   openPortalModal('claim-modal');
   if(DB) showPortalStatus('claim-status','Claims stay pending until reviewed.');
@@ -924,21 +933,20 @@ const CAT_BRANDS = {
   retail:   ['Sally Beauty','CosmoProf','Ulta Beauty','Regis','SalonCentric'],
 };
 
-// ── SPONSORED INDIE BRANDS ─────────────────────────────────
-// Temporarily disabled. Add sponsored brands back here when you are ready.
+// ── SPONSORED ──────────────────────────────────────────────
+// Suggested only for shears: the Tools & Shears button, or a search that says shears or scissors.
+// Ownership facts and badges still come only from the sourced entry in KNOWN.
 const SPONSORED = [
-  {
-    id:'ivy-ann-shears',name:'Ivy Ann Shears',
-    owner:'Woman-Owned · Independently Operated · Wilmington, NC',
-    desc:'Cold-forged ATS-314 Japanese steel shears, handcrafted in Sanjo, Japan. Built by a cosmetologist, for cosmetologists. Direct-to-consumer — no middlemen, no commissioned reps, no corporate markup.',
-    tags:['✂️ Professional Shears','🇯🇵 Sanjo, Japan','👩 Woman-Owned','💎 ATS-314 Steel','🚫 No Middlemen'],
-    website:'https://ivyannshears.com',categories:['tools'],
-    keywords:['wahl','andis','olivia garden','chi','conair','clipper','trimmer','tool','shear','scissor'],
-    womenOwned:true,indie:true,bcorp:false,sponsored:true,
-    moreInfo:'Each pair is cold-forged from ATS-314 Japanese steel — not stamped. Hand-finished convex edges for clean effortless cuts. Lifetime sharpening program. No PE investors, no corporate parent, ever.',
-    photo:'https://images.unsplash.com/photo-1585747860715-2ba37e788b70?w=800&q=85',
-  }
+  {id:'ivy-ann-shears',name:'Ivy Ann Shears',website:'https://ivyannshears.com',categories:['tools'],keywords:[],
+    desc:'Professional hairstyling shears, made in Sanjo, Japan.',
+    photo:'https://images.unsplash.com/photo-1585747860715-2ba37e788b70?w=800&q=85',sponsored:true},
 ];
+const OWN_BRAND_NOTICE = 'The owner of this app also owns Ivy Ann Shears.';
+function ownBrandNotice(name){
+  return ['ivyann','ivyannshears'].includes(compactBrandKey(name))?`<div class="own-brand">${OWN_BRAND_NOTICE}</div>`:'';
+}
+const SHEARS_WORD = /\b(shears?|scissors?)\b/i;
+const SHEARS_ONLY = /^((professional|pro|hair|barber|cutting|styling|hairdressing)\s+)*(shears?|scissors?)$/i;
 
 // ── INDIE BRAND DIRECTORY ──────────────────────────────────
 // Which brands may appear in Shop Indie, and when. Owner, notes and badges come only from
@@ -986,7 +994,7 @@ const INDIE_DIR = [
 const S = {results:[],votes:{},filter:'all',categories:[],currentCategory:null,brandIndex:{}};
 
 
-// ── VERIFIED BRAND DOMAINS (for logo.dev) ─────────────────
+// ── BRAND DOMAINS (for logo.dev) ─────────────────
 const BRAND_DOMAINS = {
   "redken":"redken.com","matrix":"matrix.com","kerastase":"kerastase.com",
   "kérastase":"kerastase.com","pureology":"pureology.com","mizani":"mizani.com",
@@ -1566,7 +1574,7 @@ const KNOWN = {
 
 
   // ═══════════════════════════════════════════════════════════
-  // EXPANDED DATABASE — ALL VERIFIED — 2024/2025
+  // EXPANDED DATABASE — 2024/2025 (unproven until sourced)
   // ═══════════════════════════════════════════════════════════
 
   // ── IT'S A 10 (Latina-owned sole owner Carolyn Aronson) ───
@@ -1848,7 +1856,7 @@ const KNOWN = {
 
 
   // ═══════════════════════════════════════════════════════════
-  // BATCH 3 — VERIFIED FROM DEEP RESEARCH
+  // BATCH 3 (unproven until sourced)
   // ═══════════════════════════════════════════════════════════
 
   // ── GHD (KKR — investor-owned, Wella portfolio) ───────────
@@ -2135,7 +2143,7 @@ const KNOWN = {
 
 
   // ═══════════════════════════════════════════════════════════
-  // BATCH 4 — EXTENSIONS, TOOLS, COLOR, BARBERING, CURLY VERIFIED
+  // BATCH 4 — EXTENSIONS, TOOLS, COLOR, BARBERING, CURLY (unproven until sourced)
   // ═══════════════════════════════════════════════════════════
 
   // ── MOURNING HAIR (woman-founded indie) ──────────────────────
@@ -3182,7 +3190,7 @@ const KNOWN = {
 
 
   // ═══════════════════════════════════════════════════════════
-  // NAIL BRANDS — FULLY VERIFIED
+  // NAIL BRANDS (unproven until sourced)
   // ═══════════════════════════════════════════════════════════
 
   // ── CND / CREATIVE NAIL DESIGN (Revlon Professional) ────────
@@ -3421,7 +3429,7 @@ const KNOWN = {
 
 
   // ═══════════════════════════════════════════════════════════
-  // BATCH 5 — VERIFIED NEW ADDITIONS
+  // BATCH 5 (unproven until sourced)
   // ═══════════════════════════════════════════════════════════
 
   // ── EVA NYC (Bansk Group PE — same as Amika) ─────────────────
@@ -3635,8 +3643,8 @@ const KNOWN = {
   "dangerjones":        {owner:"Danger Jones — independently owned, David & Alexis Thurston",tier:4,pe:false,indie:true},
 
   // ── IVY ANN SHEARS ────────────────────────────────────────
-  "ivy ann shears":     {owner:"Ivy Ann Shears — woman-owned, independently operated (Wilmington, NC)",tier:5,pe:false,indie:true,womenOwned:true,
-                          note:"Cold-forged ATS-314 Japanese steel, handcrafted in Sanjo, Japan. Direct-to-consumer, no commissioned reps. Woman-owned, cosmetologist-operated."},
+  "ivy ann shears":     {displayName:"Ivy Ann Shears",owner:"Ivy Ann Shears — woman-owned, independently operated (Wilmington, NC)",tier:5,womenOwned:true,
+                          note:"Professional shears made in Sanjo, Japan."},
 
   // ── PULP RIOT (L'Oréal acquired 2018) ────────────────────
   "pulp riot":          {owner:"L'Oréal Professional Products (acquired 2018)",tier:1,pe:false,
@@ -3690,7 +3698,7 @@ const KNOWN = {
 
   // ── INSIGHT COSMETICS ────────────────────────────────────
   "insight cosmetics":  {owner:"Insight Cosmetics — independently owned, Italy",tier:4,pe:false,indie:true},
-  "ivy ann":            {owner:"Ivy Ann Shears — woman-owned, independently operated (Wilmington, NC)",tier:5,pe:false,indie:true,womenOwned:true},
+  "ivy ann":            {sameAs:"ivy ann shears"},
 };
 
 // Build index immediately so it's ready before any user interaction
@@ -3698,7 +3706,7 @@ initBrandIndex();
 
 // ── TIER CONFIG ────────────────────────────────────────────
 const TIERS = {
-  0:{label:"Corp. Investor Owned", color:"#c0636d",bg:"#fdf1f2",bar:"#c0636d", icon:"🚩",score:5},
+  0:{label:"Investor Owned", color:"#c0636d",bg:"#fdf1f2",bar:"#c0636d", icon:"🚩",score:5},
   1:{label:"Publicly Traded", color:"#b5622e",bg:"#fef6f0",bar:"#b5622e",  icon:"🏢",score:30},
   2:{label:"Recently Acquired",color:"#b08030",bg:"#fdfbf0",bar:"#b08030",  icon:"⚠️",score:45},
   3:{label:"Large Private",   color:"#6a6050",bg:"#faf8f4",bar:"#6a6050",  icon:"🔵",score:58},
@@ -3711,12 +3719,12 @@ const UNVERIFIED_DISPLAY = {label:"Not Verified",color:"#6a6050",icon:"❔"};
 const UNVERIFIED_WHY = "We couldn't verify who owns this brand, so it has no rating. Not verified does not mean independent.";
 
 const TIER_WHY = {
-  0:"This brand is owned by corporate investors (private equity). Their priority is returns for shareholders — not your clients or your craft. Watch for reformulations, price hikes, and disappearing pro support.",
-  1:"Owned by a large corporation traded on the stock market. Quality can be solid, but decisions are made by shareholders and executives — not stylists. Your loyalty goes to their bottom line.",
-  2:"This brand was recently acquired or has changed hands. It may have been indie when you fell in love with it. Worth knowing before assuming nothing has changed.",
-  3:"Privately held — no stock market pressure, but owned by a larger company or business group. More stable than corporate brands, but not independently owned.",
-  4:"Independently owned — no corporate parent or outside investors identified. These brands typically put money back into product quality and stylist support instead of shareholder returns.",
-  5:"The gold standard. Independently owned, often woman- or founder-led. Every dollar you spend goes back to the people who actually make and stand behind the product.",
+  0:"A private equity or investment firm owns or controls this brand.",
+  1:"This brand is, or belongs to, a company whose shares trade on a stock market.",
+  2:"This brand has recently been sold or taken on a significant new investor.",
+  3:"This brand is owned by a large private company or family. It is not publicly traded, but it is not a small independent.",
+  4:"This brand is independent, according to the source shown on this card.",
+  5:"This brand is independent, and also women-owned or a certified B Corp, according to the source shown on this card.",
 };
 
 // ── BRAND INDEX (O(1) lookup) ──────────────────────────────
@@ -3848,7 +3856,9 @@ async function runLookup(brands, queryLabel){
   document.getElementById('cards').innerHTML='';
   // query display removed
 
-  S.results=splitBrands(brands).map(b=>
+  const asked=splitBrands(brands);
+  S.wantsShears=S.currentCategory==='tools'||asked.some(b=>SHEARS_WORD.test(b));
+  S.results=asked.filter(b=>!SHEARS_ONLY.test(b)).map(b=>
     gateBrand(b.replace(/(^|\s)\S/g,c=>c.toUpperCase()), S.brandIndex.get(compactBrandKey(b))));
   document.getElementById('loading').style.display='none';
   renderResults();
@@ -3894,11 +3904,23 @@ function buildSummary(results){
     sub:(corp?'The rest: ':'We found: ')+parts.join(', ')+'.'};
 }
 
+function shopIndieSection(){
+  const brands=getRelevantIndieBrands();
+  if(!brands.length) return '';
+  const title=brands.every(b=>b.sponsored)?'Suggested for Shears':'Shop Indie';
+  return `<div class="indie-section"><div class="indie-header"><div class="indie-header-left"></div><div class="indie-header-text">✂️ &nbsp;${title}&nbsp; ✂️</div><div class="indie-header-line"></div></div>${brands.map(buildIndieCard).join('')}</div>`;
+}
+
 // ── RENDER ─────────────────────────────────────────────────
 function renderResults(){
   const filtered=getFiltered();
   const cards=document.getElementById('cards');
   document.getElementById('indie-count').textContent=S.results.filter(r=>r.indie||r.womenOwned).length;
+
+  if(!S.results.length){
+    cards.innerHTML=`<div style="text-align:center;padding:30px 20px;color:#6a5a40;font-size:13px">Shears are a type of product, so there is no single owner to show.</div>`+shopIndieSection();
+    return;
+  }
 
   if(!filtered.length){
     cards.innerHTML=`<div style="text-align:center;padding:50px 20px;color:#9a8a70;font-size:13px">No verified brands match this filter.<br>Brands marked Not Verified only appear under All.</div>`;
@@ -3910,13 +3932,7 @@ function renderResults(){
   let html=`<div class="summary-banner"><div class="sb-icon">${bIcon}</div><div><div class="sb-title">${bTitle}</div><div class="sb-sub">${bSub}</div></div></div>`;
   filtered.forEach((r,i)=>html+=buildCard(r,i));
 
-  // Indie alternatives section — always below corporate results
-  const indieBrands=getRelevantIndieBrands();
-  if(indieBrands.length){
-    html+=`<div class="indie-section"><div class="indie-header"><div class="indie-header-left"></div><div class="indie-header-text">✂️ &nbsp;Shop Indie&nbsp; ✂️</div><div class="indie-header-line"></div></div>`;
-    indieBrands.forEach((b,i)=>html+=buildIndieCard(b,i));
-    html+=`</div>`;
-  }
+  html+=shopIndieSection();
   cards.innerHTML=html;
 
   // Fetch real OG/social images from brand websites after render
@@ -3937,22 +3953,25 @@ function verifiedIndies(){
 
 // ── PICK RELEVANT INDIE BRANDS ─────────────────────────────
 function getRelevantIndieBrands(){
-  const searchNames=S.results.map(r=>r.name.toLowerCase()).join(' ');
+  const searchNames=' '+S.results.map(r=>normalizeBrandKey(r.name)).join(' ')+' ';
   const cat=S.currentCategory;
-  const allBrands=[...SPONSORED,...verifiedIndies()];
+  const allBrands=[...(S.wantsShears?SPONSORED:[]),...verifiedIndies()];
   const seen=new Set();
   let relevant=[];
+  // Never suggest a brand that is already in the results.
+  const inResults=b=>{
+    const own=S.brandIndex.get(compactBrandKey(b.name));
+    return S.results.some(r=>compactBrandKey(r.name)===compactBrandKey(b.name)||(own&&S.brandIndex.get(compactBrandKey(r.name))===own));
+  };
   allBrands.forEach(b=>{
-    if(seen.has(b.id)) return;
-    const isAlreadyResult=S.results.some(r=>r.name.toLowerCase()===b.name.toLowerCase());
-    if(isAlreadyResult) return;
-    const catMatch=cat&&b.categories.includes(cat);
-    const kwMatch=b.keywords.some(k=>searchNames.includes(k));
+    if(seen.has(b.id)||inResults(b)) return;
+    const catMatch=b.sponsored||(cat&&b.categories.includes(cat));
+    const kwMatch=b.keywords.some(k=>searchNames.includes(' '+k+' '));
     if(catMatch||kwMatch){seen.add(b.id);relevant.push(b);}
   });
   if(!relevant.length){
     allBrands.forEach(b=>{
-      if(seen.has(b.id)) return;
+      if(seen.has(b.id)||inResults(b)) return;
       seen.add(b.id);relevant.push(b);
     });
   }
@@ -3972,42 +3991,33 @@ function getRelevantIndieBrands(){
 // ── BUILD INDIE CARD ───────────────────────────────────────
 function buildIndieCard(b,i){
   const delay=i*.09+.1;
-  const wb=b.womenOwned?`<span class="ibadge-pill women">👩 Woman-Owned</span>`
-    :(b.womenFounded?`<span class="ibadge-pill women">👩 Women-Founded</span>`:'');
-  const bc=b.bcorp?`<span class="ibadge-pill bcorp">🌿 B-Corp</span>`:'';
-  const tags=b.tags.map(t=>`<span class="icard-tag">${t}</span>`).join('');
+  const facts=b.sponsored?gateBrand(b.name,S.brandIndex.get(compactBrandKey(b.name))):b;
+  const badges=facts.unverified?'':(facts.indie?'<span class="ibadge-pill indie">✅ Indie</span>':'')
+    +(facts.womenOwned?'<span class="ibadge-pill women">👩 Woman-Owned</span>':facts.womenFounded?'<span class="ibadge-pill women">👩 Women-Founded</span>':'')
+    +(facts.bcorp?'<span class="ibadge-pill bcorp">🌿 B-Corp</span>':'');
   const sp=b.sponsored?`<div class="sponsored-tag">Sponsored</div>`:'';
   return `<div class="icard ${b.sponsored?'sponsored':''}" style="animation-delay:${delay}s">
     ${sp}
-    <div class="icard-photo" onclick="window.open('${b.website}','_blank')">
+    <div class="icard-photo" onclick="window.open('${b.website}','_blank','noopener')">
       <div class="photo-skel" id="skel-${b.id}"></div>
       <img src="${b.photo}" alt="${b.name}"
         onload="this.style.display='block';document.getElementById('skel-${b.id}').style.display='none'"
         onerror="document.getElementById('skel-${b.id}').style.display='none'"
         style="display:none"/>
       <div class="icard-photo-overlay"></div>
-      <div class="icard-photo-badges"><span class="ibadge-pill indie">✅ Indie</span>${wb}${bc}</div>
+      <div class="icard-photo-badges">${badges}</div>
       <div class="icard-photo-name">
         <h3>${b.name}</h3>
-        <div class="icard-owner">${b.owner}</div>
+        <div class="icard-owner">${facts.unverified?'Ownership not verified':esc(facts.owner)}</div>
       </div>
     </div>
     <div class="icard-body">
-      <p class="icard-desc">${b.desc}</p>
-      <div class="icard-tags">${tags}</div>
+      ${ownBrandNotice(b.name)}<p class="icard-desc">${esc(b.desc||facts.note||'')}</p>
+      ${facts.unverified?'':sourceLine(facts)}
       <div class="icard-actions">
-        <a href="${b.website}" target="_blank" class="icard-btn primary">🌐 Visit Website</a>
-        <button class="icard-btn secondary" onclick="toggleMore('${b.id}')">More Info ▾</button>
+        <a href="${b.website}" target="_blank" rel="noopener noreferrer" class="icard-btn primary">🌐 Visit Website</a>
       </div>
       <div class="claim-row"><button class="claim-btn" data-name="${esc(b.name)}" onclick="openClaimModal(this.dataset.name)">Claim / Customize Card</button>
-      </div>
-      <div class="icard-more" id="imore-${b.id}">
-        <div class="icard-more-inner">
-          <div class="icard-more-row"><div class="icard-more-icon">💡</div><div>${b.moreInfo}</div></div>
-          <div class="icard-more-row"><div class="icard-more-icon">🌐</div>
-            <div><a href="${b.website}" target="_blank" style="color:var(--green-accent);font-weight:700">${b.website.replace('https://','')}</a></div>
-          </div>
-        </div>
       </div>
     </div>
   </div>`;
@@ -4028,7 +4038,6 @@ function getFiltered(){
 // ── BUILD CARD ─────────────────────────────────────────────
 function buildCard(r,i){
   const tc=r.unverified?UNVERIFIED_DISPLAY:TIERS[r.tier];
-  const vote=S.votes[r.name];
   const wBadge=r.womenOwned?' · 👩 Woman-Owned':(r.womenFounded?' · 👩 Women-Founded':'');
   const bCert=r.bcorp?' · 🌿 B-Corp':'';
   const owner=r.owner||'';
@@ -4054,6 +4063,7 @@ function buildCard(r,i){
       </div>
     </div>
     <div class="card-body">
+      ${ownBrandNotice(r.name)}
       ${r.unverified?'':`<div class="score-bar-wrap">
         <div class="score-bar-label">
           <span class="sleft" style="color:${tc.color}">${tc.icon} ${tc.label}</span>
@@ -4066,10 +4076,7 @@ function buildCard(r,i){
         <div class="ag-cell"><div class="ag-label">Independent</div><div class="ag-val ${r.indie?'good':'bad'}">${r.indie?'✓ Yes':'✗ No'}</div></div>
         <div class="ag-cell"><div class="ag-label">Woman-Owned</div><div class="ag-val ${r.womenOwned?'good':'warn'}">${r.womenOwned?'✓ Yes':r.womenFounded?'~ Women-Founded':'Not confirmed'}</div></div>
       </div>${sourceLine(r)}`}
-      ${r.unverified?'':`<div class="vote-row">
-        <button class="vbtn vc ${vote==='confirm'?'on':''}" data-name="${esc(r.name)}" onclick="doVote(this.dataset.name,'confirm',${i})" ${vote?'disabled':''}>${vote==='confirm'?'✓ Confirmed!':'✅ Confirm Rating'}</button>
-        <button class="vbtn vf ${vote==='flag'?'on':''}" data-name="${esc(r.name)}" onclick="doVote(this.dataset.name,'flag',${i})" ${vote?'disabled':''}>${vote==='flag'?'⚑ Flagged!':'🚩 Flag Inaccurate'}</button>
-      </div>`}
+      ${r.unverified?'':voteBox(r.name)}
       <div class="claim-row"><button class="claim-btn" data-name="${esc(r.name)}" onclick="openClaimModal(this.dataset.name)">${r.unverified?'Know who owns it? Send proof':'Claim or Correct This Card'}</button></div>
     </div>
     ${r.unverified?'':`<button class="expand-btn" onclick="toggleDetail(${i})" id="exbtn-${i}">▼ Ownership details</button>
@@ -4082,12 +4089,6 @@ function buildCard(r,i){
 }
 
 // ── INTERACTIONS ───────────────────────────────────────────
-function toggleMore(id){
-  const el=document.getElementById('imore-'+id);
-  el.classList.toggle('open');
-  const btn=el.closest('.icard-body').querySelector('.icard-btn.secondary');
-  if(btn) btn.textContent=el.classList.contains('open')?'Less Info ▴':'More Info ▾';
-}
 function toggleDetail(i){
   const el=document.getElementById('det-'+i);
   const btn=document.getElementById('exbtn-'+i);
@@ -4095,16 +4096,30 @@ function toggleDetail(i){
   el.style.display=open?'none':'block';
   btn.textContent=open?'▼ Ownership details':'▲ Close';
 }
-async function doVote(name,type,idx){
-  if(S.votes[name])return;
-  recordFlagOrConfirm(name,type);
-  S.votes[name]=type;
-  const card=document.querySelectorAll('.card')[idx];
-  if(!card)return;
-  const [vc,vf]=card.querySelectorAll('.vbtn');
-  vc.disabled=vf.disabled=true;
-  if(type==='confirm'){vc.classList.add('on');vc.textContent='✓ Confirmed!';}
-  else{vf.classList.add('on');vf.textContent='⚑ Flagged!';}
+// Vote buttons plus a line saying what really happened to the vote.
+const VOTE_MESSAGES={
+  saving:'Saving…',
+  saved:'Saved to your account.',
+  device:'Saved on this device only. Sign in first if you want your vote sent to us.',
+  failed:'Not saved. Please try again.'
+};
+function voteBox(name){
+  const vote=S.votes[name];
+  const locked=vote&&vote.state!=='failed';
+  const button=(type,cls,label)=>`<button class="vbtn ${cls} ${locked&&vote.type===type?'on':''}" onclick="doVote(this.closest('.vote-box').dataset.name,'${type}')" ${locked?'disabled':''}>${label}</button>`;
+  return `<div class="vote-box" data-name="${esc(name)}"><div class="vote-row">${button('confirm','vc','✅ Confirm Rating')}${button('flag','vf','🚩 Flag Inaccurate')}</div>${vote?`<div class="vote-msg" role="status">${vote.type==='flag'?'Flag':'Confirmation'}: ${VOTE_MESSAGES[vote.state]}</div>`:''}</div>`;
+}
+async function doVote(name,type){
+  const votes=S.votes; // a new search starts a new list
+  if(votes[name]&&votes[name].state!=='failed') return;
+  const show=state=>{
+    votes[name]={type,state};
+    if(votes!==S.votes) return;
+    const box=[...document.querySelectorAll('.vote-box')].find(b=>b.dataset.name===name);
+    if(box) box.outerHTML=voteBox(name);
+  };
+  show('saving');
+  show(await recordFlagOrConfirm(name,type));
 }
 
 // ── ABOUT PANEL ────────────────────────────────────────────

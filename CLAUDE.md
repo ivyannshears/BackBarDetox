@@ -19,15 +19,18 @@ A free, phone-friendly web tool that shows hairstylists who really owns the bran
 - **Nothing fabricated or assumed.** Ownership data must be verified from real sources, never guessed.
   - For every brand added or changed, give the source link and the date checked in the plan and the commit message.
   - If ownership can't be verified, say "not verified". "No parent company found" is not proof of independence.
-  - AI answers and existing entries are not sources. Many existing entries have no source recorded, even under headings that say "VERIFIED".
+  - AI answers and existing entries are not sources. Entries in `KNOWN` without a source are unproven leads.
+  - Never call a brand "community verified" until votes are really counted and shown. That badge is planned; it will sit beside the source, never replace it.
+- **Ivy Ann Shears** is suggested only for shears (the Tools & Shears button, or a search saying "shears" or "scissors"), always with the notice that the app's owner owns it. It follows the same source rule as every brand.
 - **Never include or name the Ivy Ann Shears Japanese manufacturer** in the brand database, or anywhere else in this repo, including commits. The repo is public. "Sanjo, Japan" is approved wording: it shows where the shears are made without saying who makes them. If a task seems to need the name, stop and ask.
 
 ## How it's built
 
 - **`index.html` is the entire live app**: styles, page, brand data and logic, in plain HTML/CSS/JavaScript. There is no build step and nothing to install.
 - **`js/`, `css/` and `data/` are leftovers.** The page never loads them, and their data disagrees with the live data. Editing them changes nothing on the site.
-- **`api/lookup.js`** is an AI brand lookup that runs on Vercel, but the page never calls it (`BACKBAR_AI_ENDPOINT` is not set). Unknown brands get an "Ownership not verified yet" card.
-- **Supabase** (loaded from a CDN) handles sign-in and two tables: `brand_claims` and `brand_flags`. The brand list is not stored there. The table setup and access rules are not in this repo, so don't assume what they are.
+- **The source gate:** `gateBrand` is the only way brand data reaches the screen. An entry needs `source` (an https link), `sourceName` and `checked` (YYYY-MM-DD), or it shows as "Not verified" with no owner or score. Add `sourceType:"company"` when the source is the brand's own statement. Product lines can use `{sameAs:"main brand key"}` to share a source.
+- There is no AI lookup. Brands not in the list show as "Not verified".
+- **Supabase** handles sign-in and two tables: `brand_claims` and `brand_flags`. Its library is a fixed copy in `vendor/`, loaded in the background by `startPortal`. Search must keep working without it. The brand list is not stored there. The table setup and access rules are not in this repo, so don't assume what they are.
 
 Main parts of `index.html` (search for the name):
 
@@ -36,15 +39,15 @@ Main parts of `index.html` (search for the name):
 | `KNOWN` | Brand ownership entries, including nicknames and product lines |
 | `TIERS`, `TIER_WHY` | The ratings and their explanations |
 | `CAT_BRANDS` | Brands shown for each category button |
-| `INDIE_DIR`, `SPONSORED` | "Shop Indie" cards |
-| `runLookup`, `buildCard` | Search, and the result cards |
+| `INDIE_DIR`, `SPONSORED` | Which brands can be suggested, and when (facts come from `KNOWN`) |
+| `runLookup`, `gateBrand`, `buildCard` | Search, the source gate, and the result cards |
 
 Ratings: 0 investor owned (private equity), 1 publicly traded, 2 recently acquired, 3 large private, 4 independent, 5 indie / women-owned.
 
 Watch out for:
 - Some brand names appear twice in `KNOWN`. The later one silently wins, so search for every copy before editing.
-- `hydrateOwnershipFlags` can raise a rating to 5 based on words like "woman-founded" in the owner or note text.
-- A brand can also appear in `INDIE_DIR` or under related product lines. Keep them consistent.
+- Search matches exact names and nicknames only. Never add partial matching: it showed the wrong company's owner.
+- Put any typed or stored text through `esc()` before it goes into the page.
 
 ## Going live
 
@@ -54,4 +57,4 @@ Watch out for:
 
 ## Testing
 
-There are no automated tests. Open `index.html` in a browser at phone width and check the change by hand. Test sign-ups, claims, and votes while signed in write to the real database, so block or fake Supabase when testing unless the owner has said yes.
+There are no automated tests. Serve the folder (for example `python3 -m http.server`), open it at phone width and check the change by hand. Test sign-ups, claims, and votes while signed in write to the real database, so block or fake Supabase when testing unless the owner has said yes.
