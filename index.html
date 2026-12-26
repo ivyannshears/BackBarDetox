@@ -291,6 +291,7 @@ input:focus,button:focus{outline:none}
   background:rgba(10,18,9,.7);backdrop-filter:blur(4px)
 }
 #about-panel{
+  display:none;
   position:fixed;bottom:0;left:50%;transform:translateX(-50%);
   width:100%;max-width:480px;
   background:var(--paper);border-radius:24px 24px 0 0;
@@ -479,7 +480,6 @@ input:focus,button:focus{outline:none}
 .config-warning{font-size:11px;line-height:1.5;color:#8a5a20;background:#fff7e8;border:1px solid #ead2a4;border-radius:12px;padding:10px 12px;margin-bottom:12px}
 
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 
@@ -704,7 +704,6 @@ input:focus,button:focus{outline:none}
     <button class="portal-close" onclick="closePortalModals()">✕</button>
   </div>
   <div class="portal-body">
-    <div id="supabase-warning" class="config-warning" style="display:none">Secure brand portal connected.</div>
     <div class="portal-field"><label>Email</label><input id="auth-email" type="email" placeholder="you@brand.com"></div>
     <div class="portal-field"><label>Password</label><input id="auth-password" type="password" placeholder="At least 6 characters"></div>
     <p class="portal-help">Your public app never needs to show an email address. Brand owners can use this portal to submit verification privately.</p>
@@ -726,7 +725,6 @@ input:focus,button:focus{outline:none}
     <button class="portal-close" onclick="closePortalModals()">✕</button>
   </div>
   <div class="portal-body">
-    <div id="claim-warning" class="config-warning" style="display:none">Supabase is not connected yet. This form will save locally for testing only.</div>
     <input type="hidden" id="claim-brand-name">
     <div class="portal-field"><label>Official brand website</label><input id="claim-website" type="url" placeholder="https://brand.com"></div>
     <div class="portal-field"><label>Your relationship to the brand</label><select id="claim-role"><option value="owner_founder">Owner / Founder</option><option value="employee">Employee / Team Member</option><option value="agency_rep">Agency / PR Representative</option><option value="customer_correction">Customer submitting a correction</option><option value="other">Other</option></select></div>
@@ -759,23 +757,35 @@ input:focus,button:focus{outline:none}
 
 <script>
 
-// ── SUPABASE CONFIG ────────────────────────────────────────
+// ── SUPABASE (accounts, claims and flags only) ─────────────
+// Loads in the background. Search never waits for it and never needs it.
+// The publishable key is meant to be public; access is controlled by database rules.
 const SUPABASE_URL = "https://zjvdyufogdyldcdnpema.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_jr1Ih3eMuYPr_OXn0ax7-Q_bia858oW";
-
-
-// ── BACKBAR DATABASE CONFIG ────────────────────────────────
-// 1) Create a Supabase project.
-// 2) Run the SQL schema included with the download.
-// 3) Paste your public project URL and anon key here.
-// The anon key is okay to publish when Row Level Security policies are enabled.
-const BACKBAR_SUPABASE_URL = "https://zjvdyufogdyldcdnpema.supabase.co";
-const BACKBAR_SUPABASE_ANON_KEY = "sb_publishable_jr1Ih3eMuYPr_OXn0ax7-Q_bia858oW";
-const BACKBAR_DB_ENABLED = BACKBAR_SUPABASE_URL.startsWith('https://') && BACKBAR_SUPABASE_ANON_KEY.length > 40;
-const DB = BACKBAR_DB_ENABLED ? window.supabase.createClient(BACKBAR_SUPABASE_URL, BACKBAR_SUPABASE_ANON_KEY) : null;
+const SUPABASE_KEY = "sb_publishable_jr1Ih3eMuYPr_OXn0ax7-Q_bia858oW";
+const SUPABASE_LIBRARY = "/vendor/supabase-2.121.0.js";
 const LOCAL_ACTIVITY_KEY = 'backbar_detox_local_activity_v1';
+const PORTAL_UNAVAILABLE = 'Sign-in, claims and flags are unavailable right now. Brand search still works.';
+let DB = null; // stays null until the library has loaded
 let CURRENT_USER = null;
 
+function startPortal(){
+  const script=document.createElement('script');
+  script.src=SUPABASE_LIBRARY; script.async=true;
+  script.onload=()=>{
+    try{
+      DB=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+      DB.auth.onAuthStateChange((_event,session)=>{CURRENT_USER=session?.user||null;updateAuthUI();});
+      refreshUser();
+    }catch(e){DB=null;console.warn('Brand portal unavailable',e);}
+  };
+  script.onerror=()=>console.warn('Brand portal unavailable');
+  document.head.appendChild(script);
+}
+
+// Makes any text safe to place inside the page's HTML.
+function esc(value){
+  return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
 function slugifyBrand(value){return normalizeBrandKey(value).replace(/\s+/g,'-') || 'unknown-brand';}
 function showPortalStatus(id,msg,kind='info'){
   const el=document.getElementById(id); if(!el) return;
@@ -783,13 +793,15 @@ function showPortalStatus(id,msg,kind='info'){
   el.style.background=kind==='error'?'#fdf1f2':kind==='success'?'#f0fdf5':'var(--mist)';
   el.style.color=kind==='error'?'#9b2f3a':kind==='success'?'#1a5c38':'#5a4a30';
 }
-function localActivity(){try{return JSON.parse(localStorage.getItem(LOCAL_ACTIVITY_KEY)||'[]')}catch(e){return []}}
+function localActivity(){try{const l=JSON.parse(localStorage.getItem(LOCAL_ACTIVITY_KEY)||'[]');return Array.isArray(l)?l:[]}catch(e){return []}}
 function saveLocalActivity(item){const list=localActivity();list.unshift({...item,created_at:new Date().toISOString()});localStorage.setItem(LOCAL_ACTIVITY_KEY,JSON.stringify(list.slice(0,50)));}
 function openPortalModal(id){document.getElementById('portal-overlay').style.display='block';document.querySelectorAll('.portal-modal').forEach(m=>m.style.display='none');document.getElementById(id).style.display='block';document.body.style.overflow='hidden';}
 function closePortalModals(){document.getElementById('portal-overlay').style.display='none';document.querySelectorAll('.portal-modal').forEach(m=>m.style.display='none');document.body.style.overflow='';}
 async function refreshUser(){
   if(!DB){CURRENT_USER=null;updateAuthUI();return null;}
-  const {data}=await DB.auth.getUser(); CURRENT_USER=data?.user||null; updateAuthUI(); return CURRENT_USER;
+  try{const {data}=await DB.auth.getUser(); CURRENT_USER=data?.user||null;}
+  catch(e){CURRENT_USER=null;}
+  updateAuthUI(); return CURRENT_USER;
 }
 function updateAuthUI(){
   const btn=document.getElementById('auth-chip-btn'); const chip=document.getElementById('user-chip');
@@ -799,39 +811,43 @@ function updateAuthUI(){
 }
 function openAuthModal(){
   openPortalModal('auth-modal');
-  document.getElementById('supabase-warning').style.display=BACKBAR_DB_ENABLED?'none':'block';
-  showPortalStatus('auth-status', BACKBAR_DB_ENABLED?'Sign in or create an account.':'Database connected. You can now create accounts, submit claims, and track flags.');
+  if(DB) showPortalStatus('auth-status','Sign in or create an account.');
+  else showPortalStatus('auth-status',PORTAL_UNAVAILABLE,'error');
+}
+// Runs a sign-in style request and returns an error message, or '' when it worked.
+async function portalError(request){
+  if(!DB) return PORTAL_UNAVAILABLE;
+  try{const {error}=await request(); return error?(error.message||'Something went wrong. Please try again.'):'';}
+  catch(e){return 'Could not reach the brand portal. Please try again.';}
 }
 async function signUpUser(){
-  if(!DB){showPortalStatus('auth-status','Supabase is connected. You can now create an account.','error');return;}
   const email=document.getElementById('auth-email').value.trim(); const password=document.getElementById('auth-password').value;
-  const {error}=await DB.auth.signUp({email,password});
-  if(error){showPortalStatus('auth-status',error.message,'error');return;}
+  const err=await portalError(()=>DB.auth.signUp({email,password}));
+  if(err){showPortalStatus('auth-status',err,'error');return;}
   showPortalStatus('auth-status','Account created. Check your email if confirmation is enabled, then sign in.','success');
 }
 async function signInUser(){
-  if(!DB){showPortalStatus('auth-status','Connect Supabase first, then sign in will work.','error');return;}
   const email=document.getElementById('auth-email').value.trim(); const password=document.getElementById('auth-password').value;
-  const {error}=await DB.auth.signInWithPassword({email,password});
-  if(error){showPortalStatus('auth-status',error.message,'error');return;}
+  const err=await portalError(()=>DB.auth.signInWithPassword({email,password}));
+  if(err){showPortalStatus('auth-status',err,'error');return;}
   await refreshUser(); showPortalStatus('auth-status','Signed in. You can now claim cards and track flags.','success');
 }
 async function signOutUser(){
-  if(DB) await DB.auth.signOut(); CURRENT_USER=null; updateAuthUI(); showPortalStatus('auth-status','Signed out.','success');
+  const err=await portalError(()=>DB.auth.signOut());
+  if(err){showPortalStatus('auth-status',err,'error');return;}
+  CURRENT_USER=null; updateAuthUI(); showPortalStatus('auth-status','Signed out.','success');
 }
 async function requireUser(){
-  if(!BACKBAR_DB_ENABLED) return null;
-  if(CURRENT_USER) return CURRENT_USER;
-  return await refreshUser();
+  if(!DB) return null;
+  return CURRENT_USER||await refreshUser();
 }
 function openClaimModal(brandName){
   document.getElementById('claim-brand-name').value=brandName;
   document.getElementById('claim-subtitle').textContent=`Submit a private claim, correction, or card edit for ${brandName}.`;
-  document.getElementById('claim-website').value=''; document.getElementById('claim-proof').value=''; document.getElementById('claim-image').value='';
-  document.getElementById('claim-description').value=''; document.getElementById('claim-note').value='';
-  document.getElementById('claim-warning').style.display=BACKBAR_DB_ENABLED?'none':'block';
+  ['claim-website','claim-proof','claim-image','claim-description','claim-note'].forEach(id=>document.getElementById(id).value='');
   openPortalModal('claim-modal');
-  showPortalStatus('claim-status', BACKBAR_DB_ENABLED?'Claims are private and stay pending until reviewed.':'Preview mode: claim will save locally because Supabase is not configured.');
+  if(DB) showPortalStatus('claim-status','Claims stay pending until reviewed.');
+  else showPortalStatus('claim-status',PORTAL_UNAVAILABLE,'error');
 }
 async function submitBrandClaim(){
   const brandName=document.getElementById('claim-brand-name').value.trim();
@@ -848,42 +864,51 @@ async function submitBrandClaim(){
     status:'pending'
   };
   if(!payload.brand_name){showPortalStatus('claim-status','Missing brand name.','error');return;}
-  if(!BACKBAR_DB_ENABLED){saveLocalActivity({type:'claim',...payload});showPortalStatus('claim-status','Saved locally for testing. Connect Supabase to save real claims.','success');return;}
+  if(!DB){showPortalStatus('claim-status','Not submitted. '+PORTAL_UNAVAILABLE,'error');return;}
   const user=await requireUser();
   if(!user){openAuthModal();showPortalStatus('auth-status','Please sign in before submitting a brand claim.','error');return;}
-  const {error}=await DB.from('brand_claims').insert({...payload,user_id:user.id});
-  if(error){showPortalStatus('claim-status',error.message,'error');return;}
+  const err=await portalError(()=>DB.from('brand_claims').insert({...payload,user_id:user.id}));
+  if(err){showPortalStatus('claim-status','Not submitted. '+err,'error');return;}
   showPortalStatus('claim-status','Submitted. This claim is now pending review.','success');
 }
+// Returns what really happened: 'saved', 'device' (this device only) or 'failed'.
 async function recordFlagOrConfirm(brandName,type){
   const payload={brand_key:slugifyBrand(brandName),brand_name:brandName,flag_type:type,status:'new'};
-  if(!BACKBAR_DB_ENABLED){saveLocalActivity({type:'flag',...payload});return;}
   const user=await requireUser();
-  if(!user){saveLocalActivity({type:'flag',...payload,anonymous:true});return;}
-  await DB.from('brand_flags').insert({...payload,user_id:user.id});
+  if(!user){
+    try{saveLocalActivity({type:'flag',...payload,anonymous:true});return 'device';}
+    catch(e){return 'failed';}
+  }
+  return await portalError(()=>DB.from('brand_flags').insert({...payload,user_id:user.id}))?'failed':'saved';
+}
+function activityRows(rows,note=''){
+  return rows.map(item=>`<div class="activity-item"><strong>${esc(item.type)}:</strong> ${esc(item.brand_name||'Brand')}<br>${note||`Status: ${esc(item.status||'new')}`}${item.relationship?` · ${esc(item.relationship)}`:''}<br><small>${esc(new Date(item.created_at).toLocaleString())}</small></div>`).join('');
 }
 async function openDashboard(){
   openPortalModal('dashboard-modal');
   const listEl=document.getElementById('activity-list'); listEl.innerHTML='';
-  if(!BACKBAR_DB_ENABLED){
-    const list=localActivity();
-    document.getElementById('dashboard-status').textContent=list.length?'Local preview activity. Connect Supabase for real accounts.':'No local preview activity yet.';
-    listEl.innerHTML=list.map(item=>`<div class="activity-item"><strong>${item.type||'activity'}:</strong> ${item.brand_name||item.brandName||'Brand'}<br>Status: ${item.status||item.flag_type||'saved'}<br><small>${new Date(item.created_at).toLocaleString()}</small></div>`).join('');
+  const status=document.getElementById('dashboard-status');
+  const user=await requireUser();
+  if(!user){
+    const local=localActivity().map(x=>({...x,type:x.flag_type||x.type||'flag'}));
+    status.textContent=(DB?'Sign in to load your claims and flags.':PORTAL_UNAVAILABLE)+(local.length?' These are saved on this device only and have not been sent to us:':'');
+    listEl.innerHTML=activityRows(local,'Saved on this device only');
     return;
   }
-  const user=await requireUser();
-  if(!user){document.getElementById('dashboard-status').textContent='Sign in to load your claims and flags.';return;}
-  document.getElementById('dashboard-status').textContent='Loading your activity...';
-  const [claims,flags]=await Promise.all([
-    DB.from('brand_claims').select('brand_name,status,created_at,relationship').eq('user_id',user.id).order('created_at',{ascending:false}).limit(20),
-    DB.from('brand_flags').select('brand_name,status,flag_type,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(20)
-  ]);
-  const rows=[...(claims.data||[]).map(x=>({...x,type:'claim'})),...(flags.data||[]).map(x=>({...x,type:x.flag_type||'flag'}))]
-    .sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
-  document.getElementById('dashboard-status').textContent=rows.length?'Your recent activity':'No claims or flags yet.';
-  listEl.innerHTML=rows.map(item=>`<div class="activity-item"><strong>${item.type}:</strong> ${item.brand_name}<br>Status: ${item.status||'new'}${item.relationship?` · ${item.relationship}`:''}<br><small>${new Date(item.created_at).toLocaleString()}</small></div>`).join('');
+  status.textContent='Loading your activity...';
+  try{
+    const [claims,flags]=await Promise.all([
+      DB.from('brand_claims').select('brand_name,status,created_at,relationship').eq('user_id',user.id).order('created_at',{ascending:false}).limit(20),
+      DB.from('brand_flags').select('brand_name,status,flag_type,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(20)
+    ]);
+    if(claims.error||flags.error) throw claims.error||flags.error;
+    const rows=[...(claims.data||[]).map(x=>({...x,type:'claim'})),...(flags.data||[]).map(x=>({...x,type:x.flag_type||'flag'}))]
+      .sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+    status.textContent=rows.length?'Your recent activity':'No claims or flags yet.';
+    listEl.innerHTML=activityRows(rows);
+  }catch(e){status.textContent='Could not load your activity. Please try again.';}
 }
-window.addEventListener('DOMContentLoaded',()=>{refreshUser(); if(DB){DB.auth.onAuthStateChange((_event,session)=>{CURRENT_USER=session?.user||null;updateAuthUI();});}});
+startPortal();
 
 
 // ── CATEGORY → BRANDS MAPPING ─────────────────────────────
@@ -3793,15 +3818,14 @@ function hydrateOwnershipFlags(data){
   return data;
 }
 
+// Exact names and nicknames only, ignoring case, accents, spaces and punctuation.
+// Never match on part of a name: that would show another company's owner.
 function initBrandIndex(){
-  S.brandIndex={};
+  S.brandIndex=new Map();
   Object.entries(KNOWN).forEach(([key,data])=>{
     hydrateOwnershipFlags(data);
-    const keys=[key,data.displayName,...(data.aliases||[])].filter(Boolean);
-    keys.forEach(k=>{
-      S.brandIndex[normalizeBrandKey(k)]=data;
-      S.brandIndex[compactBrandKey(k)]=data;
-    });
+    [key,data.displayName,...(data.aliases||[])].filter(Boolean)
+      .forEach(k=>S.brandIndex.set(compactBrandKey(k),data));
   });
 }
 
@@ -3821,6 +3845,21 @@ function goSetup(){
   S.currentCategory=null;
 }
 
+// Drops blanks, symbol-only entries and repeats of the same brand.
+function splitBrands(input){
+  const seen=new Set();
+  return (Array.isArray(input)?input:input.split(',')).map(b=>b.trim()).filter(b=>{
+    const key=compactBrandKey(b);
+    const id=S.brandIndex.get(key)||key;
+    if(!key||seen.has(id)) return false;
+    seen.add(id); return true;
+  });
+}
+function askForBrand(el){
+  el.style.borderColor='#c0636d'; el.focus();
+  setTimeout(()=>el.style.borderColor='',1500);
+}
+
 // ── UNIFIED SEARCH ENTRY POINT ─────────────────────────────
 function startSearch(brands, label, category=null){
   S.currentCategory=category;
@@ -3829,10 +3868,10 @@ function startSearch(brands, label, category=null){
 }
 
 function doHdrSearch(){
-  const input=document.getElementById('hdr-brand-input').value.trim();
-  if(!input) return;
-  const brands=input.split(',').map(b=>b.trim()).filter(Boolean);
-  document.getElementById('hdr-brand-input').value='';
+  const el=document.getElementById('hdr-brand-input');
+  const brands=splitBrands(el.value);
+  if(!brands.length){askForBrand(el);return;}
+  el.value='';
   startSearch(brands, brands.join(', '));
 }
 
@@ -3844,20 +3883,16 @@ function catSearch(el, cat){
 }
 
 async function doLookup(){
-  const input=document.getElementById('brand-input').value.trim();
-  if(!input){
-    const el=document.getElementById('brand-input');
-    el.style.borderColor='#c0636d';
-    setTimeout(()=>el.style.borderColor='',1500);
-    return;
-  }
-  const brands=input.split(',').map(b=>b.trim()).filter(Boolean);
+  const el=document.getElementById('brand-input');
+  const brands=splitBrands(el.value);
+  if(!brands.length){askForBrand(el);return;}
   startSearch(brands, brands.join(', '));
 }
 
 // ── SHARED LOOKUP ENGINE ───────────────────────────────────
 async function runLookup(brands, queryLabel){
   S.results=[];S.votes={};S.filter='all';
+  document.querySelectorAll('.fpill').forEach((p,i)=>{p.classList.toggle('on',i===0);p.classList.toggle('off',i!==0)});
   document.getElementById('setup').style.display='none';
   document.getElementById('app').style.display='block';
   document.getElementById('loading').style.display='block';
@@ -3865,26 +3900,15 @@ async function runLookup(brands, queryLabel){
   // query display removed
 
   const found=[], toAI=[];
-  for(const b of brands){
-    const lo=b.toLowerCase();
-    const norm=normalizeBrandKey(b);
-    const compact=compactBrandKey(b);
-    // Try exact/alias/compact matches first, then fall back to fuzzy scan.
-    let data=S.brandIndex[norm]||S.brandIndex[compact]||S.brandIndex[lo];
-    if(!data){
-      const key=Object.keys(KNOWN).find(k=>{
-        const nk=normalizeBrandKey(k), ck=compactBrandKey(k);
-        return norm===nk || compact===ck || norm.includes(nk) || nk.includes(norm) || compact.includes(ck) || ck.includes(compact);
-      });
-      if(key) data=KNOWN[key];
-    }
-    if(data) found.push({name:data.displayName||(b.replace(/\b\w/g,c=>c.toUpperCase())),...hydrateOwnershipFlags(data),fromDB:true});
+  for(const b of splitBrands(brands)){
+    const data=S.brandIndex.get(compactBrandKey(b));
+    if(data) found.push({name:data.displayName||(b.replace(/(^|\s)\S/g,c=>c.toUpperCase())),...hydrateOwnershipFlags(data),fromDB:true});
     else toAI.push(b);
   }
 
   let aiResults=[];
   if(toAI.length>0){
-    document.getElementById('loading-sub').innerHTML=`Researching ${toAI.join(', ')}<br>via live lookup/fallback...`;
+    document.getElementById('loading-sub').innerHTML=`Researching ${toAI.map(esc).join(', ')}<br>via live lookup/fallback...`;
     aiResults=await aiLookup(toAI);
     aiResults=aiResults.map(r=>hydrateOwnershipFlags({...r,indie:r.tier>=4,pe:r.tier===0}));
   }
@@ -4096,11 +4120,11 @@ function buildIndieCard(b,i){
         <a href="${b.website}" target="_blank" class="icard-btn primary">🌐 Visit Website</a>
         <button class="icard-btn secondary" onclick="toggleMore('${b.id}')">More Info ▾</button>
       </div>
-      <div class="claim-row"><button class="claim-btn" onclick="openClaimModal(decodeURIComponent('${encodeURIComponent(b.name)}'))">Claim / Customize Card</button>
+      <div class="claim-row"><button class="claim-btn" data-name="${esc(b.name)}" onclick="openClaimModal(this.dataset.name)">Claim / Customize Card</button>
       </div>
       <div class="icard-more" id="imore-${b.id}">
         <div class="icard-more-inner">
-          <div class="icard-more-row"><div class="icard-more-icon">💡</div><div>${b.more}</div></div>
+          <div class="icard-more-row"><div class="icard-more-icon">💡</div><div>${b.moreInfo}</div></div>
           <div class="icard-more-row"><div class="icard-more-icon">🌐</div>
             <div><a href="${b.website}" target="_blank" style="color:var(--green-accent);font-weight:700">${b.website.replace('https://','')}</a></div>
           </div>
@@ -4136,19 +4160,19 @@ function buildCard(r,i){
 
   return `<div class="card" style="animation-delay:${i*.07}s">
     <div class="card-photo">
-      <img src="${photo.url}" alt="${r.name}" loading="lazy" id="cphoto-${i}"
+      <img src="${photo.url}" alt="${esc(r.name)}" loading="lazy" id="cphoto-${i}"
         onerror="if(!this.dataset.fb1){this.dataset.fb1=1;this.src='${getCategoryFallback((r.displayName||r.name||'').toLowerCase())}';this.onerror=null;}"/>
       <div class="card-photo-overlay"></div>
       <div class="card-tier-badge">${tc.icon} ${tc.label}</div>
       <div class="card-brand-logo">
-        <img src="${logoUrl}" alt="${r.name} logo"
-          onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent((r.displayName||r.name||'?').slice(0,2))}&background=0f1f12&color=c8a96e&bold=true&size=64';this.onerror=null;"/>
+        <img src="${logoUrl}" alt="${esc(r.name)} logo"
+          onerror="this.parentElement.style.display='none'"/>
       </div>
     </div>
     <div class="card-head" style="border-radius:0">
       <div class="brand-info" style="width:100%">
-        <div class="brand-name">${r.name}</div>
-        <div class="brand-sub">${sub}${wBadge}${bCert}</div>
+        <div class="brand-name">${esc(r.name)}</div>
+        <div class="brand-sub">${esc(sub)}${wBadge}${bCert}</div>
       </div>
     </div>
     <div class="card-body">
@@ -4166,16 +4190,16 @@ function buildCard(r,i){
         <div class="ag-cell"><div class="ag-label">Confidence</div><div style="display:flex;gap:3px;margin-top:3px">${conf}</div></div>
       </div>
       <div class="vote-row">
-        <button class="vbtn vc ${vote==='confirm'?'on':''}" onclick="doVote('${r.name}','confirm',${i})" ${vote?'disabled':''}>${vote==='confirm'?'✓ Confirmed!':'✅ Confirm Rating'}</button>
-        <button class="vbtn vf ${vote==='flag'?'on':''}" onclick="doVote('${r.name}','flag',${i})" ${vote?'disabled':''}>${vote==='flag'?'⚑ Flagged!':'🚩 Flag Inaccurate'}</button>
+        <button class="vbtn vc ${vote==='confirm'?'on':''}" data-name="${esc(r.name)}" onclick="doVote(this.dataset.name,'confirm',${i})" ${vote?'disabled':''}>${vote==='confirm'?'✓ Confirmed!':'✅ Confirm Rating'}</button>
+        <button class="vbtn vf ${vote==='flag'?'on':''}" data-name="${esc(r.name)}" onclick="doVote(this.dataset.name,'flag',${i})" ${vote?'disabled':''}>${vote==='flag'?'⚑ Flagged!':'🚩 Flag Inaccurate'}</button>
       </div>
-      <div class="claim-row"><button class="claim-btn" onclick="openClaimModal(decodeURIComponent('${encodeURIComponent(r.name)}'))">Claim or Correct This Card</button></div>
+      <div class="claim-row"><button class="claim-btn" data-name="${esc(r.name)}" onclick="openClaimModal(this.dataset.name)">Claim or Correct This Card</button></div>
     </div>
     <button class="expand-btn" onclick="toggleDetail(${i})" id="exbtn-${i}">▼ Full analysis &amp; alternatives</button>
     <div class="card-detail" id="det-${i}">
       ${photo.isFounder?`<div style="margin-bottom:12px;border-radius:10px;overflow:hidden;height:180px;position:relative"><img src="${photo.url}" alt="Founder" style="width:100%;height:100%;object-fit:cover;object-position:top" onerror="this.parentElement.style.display='none'"/><div style="position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,.6));padding:8px 10px;font-size:10px;color:#fff;font-weight:700">Founder / Owner</div></div>`:''}
-      ${r.note?`<div class="detail-row"><div class="detail-icon">ℹ️</div><div class="detail-text">${r.note}</div></div>`:''}
-      <div class="detail-row"><div class="detail-icon">🏛️</div><div class="detail-text"><strong>Full owner:</strong> ${r.owner||'Not verified'}</div></div>
+      ${r.note?`<div class="detail-row"><div class="detail-icon">ℹ️</div><div class="detail-text">${esc(r.note)}</div></div>`:''}
+      <div class="detail-row"><div class="detail-icon">🏛️</div><div class="detail-text"><strong>Full owner:</strong> ${esc(r.owner||'Not verified')}</div></div>
       ${r.researchUrl?`<div class="detail-row"><div class="detail-icon">🔎</div><div class="detail-text"><strong>Research link:</strong> <a href="${r.researchUrl}" target="_blank" style="color:var(--green-accent);font-weight:700">Verify this brand on Google</a></div></div>`:''}
       <div class="detail-row"><div class="detail-icon">🎯</div><div class="detail-text">${r.unverified?UNVERIFIED_WHY:TIER_WHY[r.tier??3]}</div></div>
     </div>
