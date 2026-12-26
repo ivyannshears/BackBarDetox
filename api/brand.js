@@ -45,28 +45,16 @@ const FORMAT = {type:'json_schema',schema:{type:'object',additionalProperties:fa
   required:['maker','brand','confidence'],
   properties:{maker:{type:'string'},brand:{type:'string'},confidence:{type:'string',enum:['certain','likely','guess']}}}};
 
-const LIVE = {model:'claude-haiku-5-5',effort:'low'};
-// TEMPORARY, remove before launch: lets the accuracy test compare AIs. Works on private previews only.
-const TESTS = {
-  'haiku-medium':{model:'claude-haiku-5-5',effort:'medium'}, 'haiku-high':{model:'claude-haiku-5-5',effort:'high'},
-  'sonnet-low':{model:'claude-sonnet-5-6',effort:'low'}, 'sonnet-medium':{model:'claude-sonnet-5-6',effort:'medium'},
-  'opus-low':{model:'claude-opus-5-6',effort:'low'},
-};
-
 const DAY = 86400;
 
-async function askAI(name, client, {model,effort}){
+export async function findBrand(name, client){
   const reply = await client.messages.create({
-    model, max_tokens:4000, system:[{type:'text',text:SYSTEM,cache_control:{type:'ephemeral'}}],
-    output_config:{effort,format:FORMAT},
+    model:'claude-sonnet-5-6', max_tokens:4000, system:[{type:'text',text:SYSTEM,cache_control:{type:'ephemeral'}}],
+    output_config:{effort:'low',format:FORMAT},
     messages:[{role:'user',content:name}],
   });
   if(reply.stop_reason!=='end_turn') throw new Error('no usable answer');
-  return {...JSON.parse(reply.content.find(b=>b.type==='text').text),usage:reply.usage};
-}
-
-export async function findBrand(name, client, setup=LIVE){
-  const {brand,confidence} = await askAI(name, client, setup);
+  const {brand,confidence} = JSON.parse(reply.content.find(b=>b.type==='text').text);
   return confidence==='certain' && BRANDS.includes(brand) ? brand : null;
 }
 
@@ -78,13 +66,10 @@ export default async function handler(req, res){
   };
   // One tidy name and nothing else, so odd or oversized requests never reach the AI.
   const {name,...extra} = req.query;
-  const test = process.env.VERCEL_ENV==='preview' && typeof extra.test==='string' && Object.hasOwn(TESTS,extra.test) ? TESTS[extra.test] : null;
-  if(test) delete extra.test;
   if(req.method!=='GET' || Object.keys(extra).length || typeof name!=='string'
     || !/^[a-z0-9]+( [a-z0-9]+)*$/.test(name) || name.length<2 || name.length>60) return send(400,{brand:null});
   if(!process.env.ANTHROPIC_API_KEY) return send(503,{brand:null});
   try{
-    if(test) return send(200,await askAI(name, new Anthropic({timeout:25000,maxRetries:1}), test));
     const brand = await findBrand(name, new Anthropic({timeout:4500,maxRetries:0}));
     send(200,{brand},brand?30*DAY:DAY);
   }catch(e){
