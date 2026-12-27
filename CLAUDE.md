@@ -23,14 +23,13 @@ A free, phone-friendly web tool that shows hairstylists who really owns the bran
   - If ownership can't be verified, say "not verified". "No parent company found" is not proof of independence.
   - Trace each company to where it was formed, and check that state's or country's business registry, not just North Carolina's. A registry proves the legal company and its officers; it often doesn't name the parent, so pair it with public filings or the owner's own page.
   - AI answers and existing entries are not sources. Entries in `KNOWN` without a source are unproven leads.
-  - Never call a brand "community verified" until votes are really counted and shown. That badge is planned; it will sit beside the source, never replace it.
+  - "Community Verified" shows only when the database counts 10 or more signed-in people confirming a card since its `checked` date (`showConfirmations`). It sits beside the source, never replaces it, and never appears on a "Not verified" card.
 - **Ivy Ann Shears** is suggested only for shears (the Tools & Shears button, or a search saying "shears" or "scissors"), always with the notice that the app's owner owns it. On Tools & Shears it appears twice on purpose: in the brand list and as the featured card. Don't remove either. The owner's own word is enough to verify it.
 - **Never include or name the Ivy Ann Shears Japanese manufacturer** in the brand database, or anywhere else in this repo, including commits. The repo is public. "Sanjo, Japan" is approved wording: it shows where the shears are made without saying who makes them. If a task seems to need the name, stop and ask.
 
 ## How it's built
 
 - **`index.html` is the entire live app**: styles, page, brand data and logic, in plain HTML/CSS/JavaScript. There is no build step. The only thing installed is the AI library for the helpers in `api/`, which Vercel installs itself (`package.json`).
-- **`js/`, `css/` and `data/` are leftovers.** The page never loads them, and their data disagrees with the live data. Editing them changes nothing on the site.
 - **The source gate:** `gateBrand` is the only way brand data reaches the screen. An entry needs `source` (an https link), `sourceName` and `checked` (YYYY-MM-DD), or it shows as "Not verified" with no owner or score. Add `sourceType:"company"` when the source is the brand's own statement. Products and nicknames use `{sameAs:"main brand key"}`, which opens that brand's card.
 - **AI matches products to brands, nothing else.** When someone types a name we don't have, `askAIForBrand` asks `api/brand.js`, which runs on Vercel and picks a brand from its own `BRANDS` list or says it doesn't know. AI never supplies an owner, rating or source. A new brand in `KNOWN` must be added to `BRANDS` too. Never add Ivy Ann Shears to `BRANDS`.
 - **The product catalogue** is the Supabase table `product_names`. `api/brand.js` looks there first, then asks AI, then saves the answer, so unknowns shrink over time. Labels: `AI matched`, `Confirmed`, `Unknown`, `Not a product` (plus one `Counter` row for the limit of 200 AI lookups a day).
@@ -45,9 +44,9 @@ A free, phone-friendly web tool that shows hairstylists who really owns the bran
   - Nobody can edit a label after sending it. Visitors never see who sent it, so public photos get a new name.
   - Limits: 20 photos a person and 100 in total a day (an admin is only held to the 100). Uploads pause at 50 waiting.
   - Never ask for or save anyone's allergies.
-  - The database part is in `database/label-photos.sql`. Its first line says whether it has been applied.
+- **`database/`** holds the table setup added since December 2026. The top of each file says whether it has been applied to the real database. Changing a file there changes nothing by itself.
 - The AI key is `ANTHROPIC_API_KEY` in Vercel's settings. Never put it in the repo or in chat. With no key or credit, unknown names show as "Not verified".
-- **Supabase** handles sign-in and claims and flags (`brand_claims`, `brand_flags`), and holds the product catalogue. Its library is a fixed copy in `vendor/`, loaded in the background by `startPortal`. Search must keep working without it. The brand list is not stored there. The table setup and access rules are not in this repo, so look before assuming. Two rules to keep: people can change only their own display name, never their role, and claims, flags and card edits always start unreviewed, with only an admin able to approve them.
+- **Supabase** handles sign-in and claims and flags (`brand_claims`, `brand_flags`), and holds the product catalogue. Its library is a fixed copy in `vendor/`, loaded in the background by `startPortal`. Search must keep working without it. The brand list is not stored there. The original tables' setup is not in this repo, so look before assuming. Two rules to keep: people can change only their own display name, never their role, and claims, flags and card edits always start unreviewed, with only an admin able to approve them.
 
 Main parts of `index.html` (search for the name):
 
