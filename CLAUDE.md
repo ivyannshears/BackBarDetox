@@ -16,7 +16,8 @@ A free, phone-friendly web tool that shows hairstylists who really owns the bran
 
 ## Project rules
 
-- **Brands, not products.** The app answers one question: who owns this brand? Never give a product its own card or list it on a category button. The only thing to research about a product is which brand makes it. "Redken All Soft" is a product; typing it opens the Redken card. A brand with its own name keeps its own card even when a bigger company owns it (Pureology, Biolage).
+- **Brands, not products.** The app answers one question: who owns this brand? Never give a product its own card, owner or rating, or list it on a category button. A product has a page of its own only inside its brand's card (Products & ingredients). "Redken All Soft" is a product; typing it opens the Redken card with All Soft first in its products. A brand with its own name keeps its own card even when a bigger company owns it (Pureology, Biolage).
+- **Never say a product is safe.** Ingredient pages show what a photographed label says and what is worth checking. "Nothing on our watch list was found" appears only when the whole label was read and every ingredient name is recognised; otherwise it says "Not fully checked".
 - **Nothing fabricated or assumed.** Ownership data must be verified from real sources, never guessed.
   - For every brand added or changed, give the source link and the date checked in the plan and the commit message.
   - If ownership can't be verified, say "not verified". "No parent company found" is not proof of independence.
@@ -36,6 +37,8 @@ A free, phone-friendly web tool that shows hairstylists who really owns the bran
   - `Confirmed` needs a page naming both the product and the brand, its link, the date, and the owner's yes.
   - When the owner says "work the unknown list", research the most-searched `Unknown` and `AI matched` names and bring a table to approve. Never save from memory. `other_maker` hints at brands worth adding.
   - Visitors can't reach the table. The helper uses two functions, `product_lookup` and `product_save`, with a password kept in Supabase's vault and in Vercel as `CATALOGUE_PASSWORD` (Production only). Never read or print it.
+- **Products and ingredients** are the Supabase tables `products` and `product_labels`. They hold published labels only, anyone can read them, and nobody can write to them from the website. The newest `label_date` wins and older ones are kept.
+- **Allergy watch-outs** come from `ingredients/watch-list.js`, never from AI. Every group needs a medical source that was opened, with the date. It matches whole ingredient names only. `ingredients/names.txt` lists real ingredient names, so misread ones are caught.
 - The AI key is `ANTHROPIC_API_KEY` in Vercel's settings. Never put it in the repo or in chat. With no key or credit, unknown names show as "Not verified".
 - **Supabase** handles sign-in and claims and flags (`brand_claims`, `brand_flags`), and holds the product catalogue. Its library is a fixed copy in `vendor/`, loaded in the background by `startPortal`. Search must keep working without it. The brand list is not stored there. The table setup and access rules are not in this repo, so look before assuming. Two rules to keep: people can change only their own display name, never their role, and claims, flags and card edits always start unreviewed, with only an admin able to approve them.
 
@@ -48,6 +51,7 @@ Main parts of `index.html` (search for the name):
 | `CAT_BRANDS` | Brands shown for each category button |
 | `INDIE_DIR`, `SPONSORED` | Which brands can be suggested, and when (facts come from `KNOWN`) |
 | `runLookup`, `gateBrand`, `buildCard` | Search, the source gate, and the result cards |
+| `toggleProducts`, `productPage` | Products on a brand card, and the ingredients page |
 | `askAIForBrand` | Asks the AI helper which brand makes a product |
 
 Ratings: 0 investor owned (private equity), 1 publicly traded, 2 recently acquired, 3 large private, 4 independent, 5 indie / women-owned.

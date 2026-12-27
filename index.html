@@ -486,6 +486,19 @@ input:focus,button:focus{outline:none}
 .activity-item strong{color:var(--ink)}
 .config-warning{font-size:11px;line-height:1.5;color:#8a5a20;background:#fff7e8;border:1px solid #ead2a4;border-radius:12px;padding:10px 12px;margin-bottom:12px}
 
+.products-btn{display:block;width:100%;margin-bottom:10px;padding:11px;border:1px solid var(--forest);border-radius:12px;background:#fff;color:var(--forest);font-weight:800;font-size:12px;cursor:pointer}
+.product-list{margin-bottom:12px;font-size:12px;line-height:1.6;color:#5a4a30}
+.product-row{display:block;width:100%;text-align:left;padding:11px 12px;margin-top:6px;border:1px solid var(--stone);border-radius:10px;background:var(--mist);font-size:13px;font-weight:700;color:var(--forest);cursor:pointer}
+.product-row small{display:block;font-weight:400;color:#7a6a50}
+.product-row.typed{border-color:var(--forest);background:#fff}
+.watch-out{border:1px solid #ead2a4;background:#fff7e8;border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:12px;line-height:1.6;color:#5a4a30}
+.watch-out a{color:var(--green-accent);font-weight:700}
+.watch-head{font-weight:800;color:#8a5a20}
+.check-note{border-radius:10px;background:var(--mist);padding:10px 12px;margin-bottom:10px;font-size:12px;line-height:1.6;color:#5a4a30}
+.ingredient-list{font-size:13px;line-height:1.8;color:#3a2e1a;overflow-wrap:anywhere}
+.ingredient-list mark{background:#fbe3b0;border-radius:4px;padding:0 3px}
+.ingredient-list .unknown{border-bottom:2px dotted #c0636d}
+.product-part{font-weight:800;color:var(--forest);margin:12px 0 4px;font-size:13px}
 </style>
 </head>
 <body>
@@ -756,6 +769,14 @@ input:focus,button:focus{outline:none}
   </div>
 </div>
 
+<div class="portal-modal" id="product-modal">
+  <div class="portal-head">
+    <div><h3 id="product-title">Product</h3><p id="product-sub"></p></div>
+    <button class="portal-close" onclick="closePortalModals()">✕</button>
+  </div>
+  <div class="portal-body" id="product-body"></div>
+</div>
+
 <div class="portal-modal" id="dashboard-modal">
   <div class="portal-head">
     <div>
@@ -770,6 +791,7 @@ input:focus,button:focus{outline:none}
   </div>
 </div>
 
+<script src="/ingredients/watch-list.js"></script>
 <script>
 
 // ── SUPABASE (accounts, claims and flags only) ─────────────
@@ -3367,7 +3389,9 @@ async function runLookup(brands, queryLabel){
   const searchId=++S.searchId;
   const found=asked.filter(b=>!SHEARS_ONLY.test(b)).map(b=>{
     const data=S.brandIndex.get(compactBrandKey(b));
-    return {typed:b,data,card:gateBrand(b.replace(/(^|\s)\S/g,c=>c.toUpperCase()),data)};
+    const card=gateBrand(b.replace(/(^|\s)\S/g,c=>c.toUpperCase()),data);
+    if(!S.currentCategory) card.typed=[b];
+    return {typed:b,data,card};
   });
   // Only names someone typed, that we don't have, go to the AI. Never categories or shears.
   const unknown=S.currentCategory?[]:found.filter(f=>!f.data&&canAskAI(f.typed)).slice(0,AI_MAX_NAMES);
@@ -3388,10 +3412,92 @@ async function runLookup(brands, queryLabel){
   found.forEach(f=>{
     const id=f.data||f;
     if(!cards.has(id)) cards.set(id,f.card);
-    if(f.matched) (cards.get(id).matched||=[]).push(f.matched);
+    const card=cards.get(id);
+    if(f.matched) (card.matched||=[]).push(f.matched);
+    card.typed=[...new Set([...(card.typed||[]),f.typed])];
   });
   S.results=[...cards.values()];
   renderResults();
+}
+
+// ── PRODUCTS AND INGREDIENTS ───────────────────────────────
+// Published labels live in Supabase (tables products and product_labels) and anyone can read them.
+// The watch-outs come from ingredients/watch-list.js, never from AI.
+const PRODUCTS={list:{},open:null,names:null};
+async function loadProducts(brandName){
+  const brandKey=compactBrandKey(brandName);
+  if(!PRODUCTS.list[brandKey]){
+    const url=SUPABASE_URL+'/rest/v1/products?select=id,name,shade,size,country,product_labels(parts,complete,label_date)'
+      +'&product_labels.withdrawn=is.false&product_labels.order=label_date.desc&product_labels.limit=1&order=name&limit=1000&brand_key=eq.'+brandKey;
+    const res=await fetch(url,{headers:{apikey:SUPABASE_KEY},signal:AbortSignal.timeout(8000)});
+    if(!res.ok) throw new Error('products '+res.status);
+    PRODUCTS.list[brandKey]=(await res.json()).filter(p=>p.product_labels?.length).map(p=>({...p,brand:brandName,label:p.product_labels[0]}));
+  }
+  return PRODUCTS.list[brandKey];
+}
+// "Redken All Soft" and "All Soft" are both All Soft on Redken's card
+function typedProducts(card){
+  const brand=compactBrandKey(card.name);
+  return (card.typed||[]).map(compactBrandKey).map(t=>t.startsWith(brand)&&t!==brand?t.slice(brand.length):t).filter(t=>t!==brand);
+}
+async function toggleProducts(i,open){
+  const box=document.getElementById('products-'+i), card=getFiltered()[i];
+  if(!box||!card) return;
+  box.hidden=open?false:!box.hidden;
+  if(box.hidden||box.dataset.loaded) return;
+  box.dataset.loaded='1'; box.textContent='Loading products…';
+  const add=`<button class="product-row" onclick="reportProduct(this.dataset.brand,'')" data-brand="${esc(card.name)}">＋ Ask us to add a product</button>`;
+  try{
+    const products=await loadProducts(card.name), typed=typedProducts(card);
+    const match=p=>typed.some(t=>compactBrandKey(p.name)===t);
+    const rows=[...products].sort((a,b)=>match(b)-match(a)).map(p=>`<button class="product-row ${match(p)?'typed':''}" onclick="openProduct('${esc(compactBrandKey(card.name))}',this.dataset.id)" data-id="${esc(p.id)}">${esc(p.name)}<small>${esc([p.shade,p.size].filter(Boolean).join(' · '))}</small></button>`);
+    box.innerHTML=(rows.length?`${rows.length} product${rows.length>1?'s':''} so far, not the full range.`:'No product labels for this brand yet.')+rows.join('')+add;
+  }catch(e){delete box.dataset.loaded; box.innerHTML="Products couldn't be loaded. Please try again.";}
+}
+async function loadIngredientNames(){
+  if(!PRODUCTS.names) PRODUCTS.names=fetch('/ingredients/names.txt').then(r=>{if(!r.ok) throw 0; return r.text();})
+    .then(t=>{const names=new Set(t.trim().split('\n')); if(names.size<20000) throw 0; return names;})
+    .catch(()=>{PRODUCTS.names=null; return null;});
+  return PRODUCTS.names;
+}
+async function openProduct(brandKey,id){
+  const p=(PRODUCTS.list[brandKey]||[]).find(x=>x.id===id);
+  if(!p) return;
+  PRODUCTS.open=id;
+  document.getElementById('product-title').textContent=p.name;
+  document.getElementById('product-sub').textContent=[p.brand,p.shade,p.size,p.country].filter(Boolean).join(' · ');
+  const body=document.getElementById('product-body');
+  body.textContent='Checking the ingredients…';
+  openPortalModal('product-modal');
+  const realNames=await loadIngredientNames();
+  if(PRODUCTS.open===id) body.innerHTML=productPage(p,realNames);
+}
+function productPage(p,realNames){
+  if(typeof Ingredients==='undefined') return `<div class="check-note">The ingredient checker couldn't be loaded. Please try again.</div>`;
+  const parts=p.label.parts.map(part=>({...part,result:Ingredients.checkIngredients(part.ingredients,{complete:p.label.complete,realNames})}));
+  const several=parts.length>1;
+  const checked=parts.length>0&&parts.every(x=>x.result.checked);
+  const unknown=parts.flatMap(x=>x.result.unknown);
+  const outs=parts.flatMap(part=>part.result.watchOuts.map(w=>{
+    const k=Ingredients.KINDS[w.group.kind];
+    const names=[...new Set(w.ingredients.map(x=>x.name+(x.mayContain?' (may contain)':'')))].join(', ');
+    return `<div class="watch-out"><div class="watch-head">${k.icon} ${esc(k.label)}${w.group.alphaGal?' · Alpha-gal':''}</div><strong>${esc(w.group.title)}</strong>${several?` in ${esc(part.name)}`:''}: ${esc(names)}<br>${esc(w.group.why)} <a href="${esc(w.group.source)}" target="_blank" rel="noopener noreferrer">${esc(w.group.sourceName)}</a></div>`;
+  }));
+  const day=new Date(p.label.label_date+'T00:00:00Z').toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'});
+  const notFull=checked?'':`<div class="check-note"><strong>❔ Not fully checked.</strong> ${!realNames?"The ingredient name list couldn't be loaded, so we can't be sure every name was read.":unknown.length?`We don't recognise: ${esc(unknown.join(', '))}. There may be watch-outs we missed.`:"Part of this label couldn't be read. There may be watch-outs we missed."}</div>`;
+  const none=checked&&!outs.length?`<div class="check-note">Nothing on our watch list was found. <strong>That doesn't mean it's safe for you.</strong></div>`:'';
+  const list=parts.map(part=>(several?`<div class="product-part">${esc(part.name)}</div>`:'')+`<div class="ingredient-list">${part.result.items.map(x=>(x.mayContain?'<em>may contain</em> ':'')+(x.groups.length?`<mark>${esc(x.name)}</mark>`:x.known?esc(x.name):`<span class="unknown">${esc(x.name)}</span>`)).join(', ')}</div>`).join('');
+  return `<div class="check-note">From a label dated ${esc(day)}. <strong>Formulas change. Check your bottle</strong>, and ask a doctor or pharmacist about allergies.</div>
+    ${notFull}${none}${outs.join('')}
+    ${outs.some(o=>o.includes('Alpha-gal'))?`<div class="check-note">Coming from a mammal doesn't prove an ingredient contains alpha-gal, and people react differently.</div>`:''}
+    <div class="product-part">Ingredients</div>${list}
+    <button class="product-row" data-brand="${esc(p.brand)}" data-product="${esc([p.name,p.shade,p.size].filter(Boolean).join(', '))}" onclick="reportProduct(this.dataset.brand,this.dataset.product)">🚩 Report a problem with this product</button>`;
+}
+// Uses the existing claim form, so reports land where the owner already reviews things
+function reportProduct(brand,product){
+  openClaimModal(brand);
+  document.getElementById('claim-subtitle').textContent=product?`Tell us what's wrong with ${product} by ${brand}.`:`Tell us which ${brand} product to add.`;
+  document.getElementById('claim-note').value=product?`Problem with product: ${product}. `:'Please add this product: ';
 }
 
 // ── WHICH BRAND MAKES THIS PRODUCT? ────────────────────────
@@ -3493,6 +3599,9 @@ function renderResults(){
 
   html+=shopIndieSection();
   cards.innerHTML=html;
+
+  // Someone who typed a product is looking for it, so open that brand's products
+  filtered.forEach((r,i)=>{if(!r.pending&&typedProducts(r).length&&S.brandIndex.has(compactBrandKey(r.name))) toggleProducts(i,true);});
 
   // Fetch real OG/social images from brand websites after render
   filtered.forEach((r,i)=>{
@@ -3638,6 +3747,8 @@ function buildCard(r,i){
         <div class="ag-cell"><div class="ag-label">Independent</div><div class="ag-val ${r.indie?'good':'bad'}">${r.indie?'✓ Yes':'✗ No'}</div></div>
         <div class="ag-cell"><div class="ag-label">Woman-Owned</div><div class="ag-val ${r.womenOwned?'good':'warn'}">${r.womenOwned?'✓ Yes':r.womenFounded?'~ Women-Founded':'Not confirmed'}</div></div>
       </div>${sourceLine(r)}`}
+      <button class="products-btn" id="probtn-${i}" onclick="toggleProducts(${i})">🧴 Products &amp; ingredients</button>
+      <div class="product-list" id="products-${i}" hidden></div>
       ${r.unverified?'':voteBox(r.name)}
       <div class="claim-row"><button class="claim-btn" data-name="${esc(r.name)}" onclick="openClaimModal(this.dataset.name)">${r.unverified?'Know who owns it? Send proof':'Claim or Correct This Card'}</button></div>
     </div>
