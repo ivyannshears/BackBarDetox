@@ -499,7 +499,6 @@ input:focus,button:focus{outline:none}
 .products-btn{display:block;width:100%;margin-bottom:10px;padding:11px;border:1px solid var(--forest);border-radius:12px;background:#fff;color:var(--forest);font-weight:800;font-size:12px;cursor:pointer}
 .product-list{margin-bottom:12px;font-size:12px;line-height:1.6;color:#5a4a30}
 .product-row{display:block;width:100%;text-align:left;padding:11px 12px;margin-top:6px;border:1px solid var(--stone);border-radius:10px;background:var(--mist);font-size:13px;font-weight:700;color:var(--forest);cursor:pointer}
-.shop-tick{display:flex;gap:9px;align-items:center;font-size:13px;font-weight:700;color:#5a4a30;margin:0 0 12px}
 .product-row small{display:block;font-weight:400;color:#7a6a50}
 .product-row.typed{border-color:var(--forest);background:#fff}
 .watch-out{border:1px solid #ead2a4;background:#fff7e8;border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:12px;line-height:1.6;color:#5a4a30}
@@ -658,7 +657,7 @@ input:focus,button:focus{outline:none}
     <p>AI powered · Community powered · Built for stylists</p>
     <button class="footer-about-btn" onclick="openAbout()">About &amp; How It Works</button><br>
     <button class="footer-about-btn" onclick="openDashboard()">Brand Portal / My Activity</button>
-    <p><a href="/terms.html">Terms</a> · <a href="/privacy.html">Privacy</a> · <a href="/returns.html">Returns</a></p>
+    <p><a href="/terms.html">Terms</a> · <a href="/privacy.html">Privacy</a></p>
   </div>
 </div>
 
@@ -744,7 +743,7 @@ input:focus,button:focus{outline:none}
   <div class="portal-head">
     <div>
       <h3>Brand Portal</h3>
-      <p>One account for your orders, flags, claims and corrections.</p>
+      <p>One account for your labels, flags, claims and corrections.</p>
     </div>
     <button class="portal-close" onclick="closePortalModals()">✕</button>
   </div>
@@ -808,14 +807,6 @@ input:focus,button:focus{outline:none}
   <div class="portal-body" id="product-body"></div>
 </div>
 
-<div class="portal-modal" id="shop-modal">
-  <div class="portal-head">
-    <div><h3 id="shop-title">Shop</h3><p id="shop-sub"></p></div>
-    <button class="portal-close" onclick="closePortalModals()">✕</button>
-  </div>
-  <div class="portal-body"><div id="shop-body"></div><div class="portal-status" id="shop-status"></div></div>
-</div>
-
 <div class="portal-modal" id="label-modal">
   <div class="portal-head">
     <div><h3 id="label-title">Add a product label</h3><p id="label-sub"></p></div>
@@ -828,12 +819,11 @@ input:focus,button:focus{outline:none}
   <div class="portal-head">
     <div>
       <h3>My Portal</h3>
-      <p>Your orders, your shop, and the brands you’ve confirmed, flagged or claimed.</p>
+      <p>The brands you’ve confirmed, flagged or claimed.</p>
     </div>
     <button class="portal-close" onclick="closePortalModals()">✕</button>
   </div>
   <div class="portal-body">
-    <div id="shop-dash"></div>
     <div id="dashboard-status" class="portal-status" style="display:block">Sign in to load your activity.</div>
     <div class="activity-list" id="activity-list"></div>
     <div id="label-dash"></div>
@@ -842,7 +832,6 @@ input:focus,button:focus{outline:none}
 </div>
 
 <script src="/ingredients/watch-list.js"></script>
-<script src="/shop.js"></script>
 <script>
 
 // ── SUPABASE (accounts, claims and flags only) ─────────────
@@ -863,7 +852,7 @@ function startPortal(){
     try{
       DB=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
       DB.auth.onAuthStateChange((event,session)=>{CURRENT_USER=session?.user||null;updateAuthUI();if(event==='PASSWORD_RECOVERY') setTimeout(openNewPassword);});
-      refreshUser().then(()=>{if(typeof SHOP!=='undefined') shopReturn();});
+      refreshUser();
       showConfirmations();
     }catch(e){DB=null;console.warn('Brand portal unavailable',e);}
   };
@@ -887,7 +876,7 @@ function saveLocalActivity(item){const list=localActivity();list.unshift({...ite
 function openPortalModal(id){document.getElementById('portal-overlay').style.display='block';document.querySelectorAll('.portal-modal').forEach(m=>m.style.display='none');document.getElementById(id).style.display='block';document.body.style.overflow='hidden';}
 function closePortalModals(){document.getElementById('portal-overlay').style.display='none';document.querySelectorAll('.portal-modal').forEach(m=>m.style.display='none');document.body.style.overflow='';}
 // Signing out must also forget admin rights and any half-finished label
-function forgetLabels(){LABELS.admin=false;LABELS.form=null;LABELS.review=null;LABELS.waiting=[];if(typeof SHOP!=='undefined') forgetShop();}
+function forgetLabels(){LABELS.admin=false;LABELS.form=null;LABELS.review=null;LABELS.waiting=[];}
 async function refreshUser(){
   if(!DB){CURRENT_USER=null;updateAuthUI();return null;}
   try{const {data}=await DB.auth.getUser(); CURRENT_USER=data?.user||null;}
@@ -1018,7 +1007,6 @@ async function openDashboard(){
   openPortalModal('dashboard-modal');
   const listEl=document.getElementById('activity-list'); listEl.innerHTML='';
   document.getElementById('label-dash').innerHTML='';
-  document.getElementById('shop-dash').innerHTML='';
   const status=document.getElementById('dashboard-status');
   const user=await requireUser();
   if(!user){
@@ -1028,7 +1016,6 @@ async function openDashboard(){
     return;
   }
   loadLabelDash(user);
-  if(typeof SHOP!=='undefined') loadShopDash();
   status.textContent='Loading your activity...';
   try{
     const [claims,flags]=await Promise.all([
@@ -3531,7 +3518,6 @@ async function openProduct(brandKey,id){
   const realNames=await loadIngredientNames();
   if(PRODUCTS.open!==id) return;
   body.innerHTML=productPage(p,realNames);
-  if(typeof SHOP!=='undefined') showOffers(p);
 }
 function productPage(p,realNames){
   if(typeof Ingredients==='undefined') return `<div class="check-note">The ingredient checker couldn't be loaded. Please try again.</div>`;
@@ -3551,7 +3537,6 @@ function productPage(p,realNames){
   return `<div class="check-note">From a label dated ${esc(day)}. <strong>Formulas change. Check your bottle</strong>, and ask a doctor or pharmacist about allergies.</div>
     ${notFull}${none}${outs.join('')}
     ${outs.some(o=>o.includes('Alpha-gal'))?`<div class="check-note">Coming from a mammal doesn't prove an ingredient contains alpha-gal, and people react differently.</div>`:''}
-    <div id="offers-box"></div>
     <div class="product-part">Ingredients</div>${list}
     ${publishedPhotos(p.label)}
     <button class="product-row" data-brand="${esc(p.brand)}" data-product="${esc([p.name,p.shade,p.size].filter(Boolean).join(', '))}" onclick="reportProduct(this.dataset.brand,this.dataset.product)">🚩 Report a problem with this product</button>
