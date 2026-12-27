@@ -29,7 +29,7 @@ A free, phone-friendly web tool that shows hairstylists who really owns the bran
 
 ## How it's built
 
-- **`index.html` is the entire live app**: styles, page, brand data and logic, in plain HTML/CSS/JavaScript. There is no build step. The only thing installed is the AI library for the helpers in `api/`, which Vercel installs itself (`package.json`).
+- **`index.html` is the live app**: styles, page, brand data and logic, in plain HTML/CSS/JavaScript. The buying screens are in `shop.js`. There is no build step. Only the AI and Stripe libraries for the helpers in `api/` are installed, by Vercel itself (`package.json`).
 - **The source gate:** `gateBrand` is the only way brand data reaches the screen. An entry needs `source` (an https link), `sourceName` and `checked` (YYYY-MM-DD), or it shows as "Not verified" with no owner or score. Add `sourceType:"company"` when the source is the brand's own statement. Products and nicknames use `{sameAs:"main brand key"}`, which opens that brand's card.
 - **AI matches products to brands, nothing else.** When someone types a name we don't have, `askAIForBrand` asks `api/brand.js`, which runs on Vercel and picks a brand from its own `BRANDS` list or says it doesn't know. AI never supplies an owner, rating or source. A new brand in `KNOWN` must be added to `BRANDS` too. Never add Ivy Ann Shears to `BRANDS`.
 - **The product catalogue** is the Supabase table `product_names`. `api/brand.js` looks there first, then asks AI, then saves the answer, so unknowns shrink over time. Labels: `AI matched`, `Confirmed`, `Unknown`, `Not a product` (plus one `Counter` row for the limit of 200 AI lookups a day).
@@ -44,6 +44,15 @@ A free, phone-friendly web tool that shows hairstylists who really owns the bran
   - Nobody can edit a label after sending it. Visitors never see who sent it, so public photos get a new name.
   - Limits: 20 photos a person and 100 in total a day (an admin is only held to the 100). Uploads pause at 50 waiting.
   - Never ask for or save anyone's allergies.
+- **Buying** (`shop.js`, `api/shop.js`, `api/stripe.js`, `api/daily.js`, `api/_shop.js`, `database/shop.sql`). Rules to keep:
+  - The customer always pays first, even for pickup. The business holds the money and pays the stylist when the owner presses Release payment. The business earns the markup. There is no separate fee.
+  - The database works out every price and freezes it on the order. Never take a price from the browser.
+  - Release opens 7 days after an order is done with no problem open. Shipping needs a tracking number. Pickup and delivery need the customer's code, which the stylist can never see.
+  - Only stylists the owner approved can sell, and only products with a complete published label.
+  - An order moves forward only when Stripe confirms something, or through the functions in `shop.sql`. Every Stripe payment, refund and payout has a fixed key, so a repeat can't happen twice.
+  - A stylist sees a customer's address only for a paid order, until it is done.
+  - Secrets in Vercel only: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `SHOP_PASSWORD` (also in Supabase's vault as `shop_password`), `RESEND_API_KEY`, `EMAIL_FROM`, `CRON_SECRET`. A preview gets Stripe's test key, never the live one.
+  - `terms.html`, `privacy.html` and `returns.html` are drafts until a lawyer has read them. If the app's behaviour changes, change them too.
 - **`database/`** holds the table setup added since December 2026. The top of each file says whether it has been applied to the real database. Changing a file there changes nothing by itself.
 - The AI key is `ANTHROPIC_API_KEY` in Vercel's settings. Never put it in the repo or in chat. With no key or credit, unknown names show as "Not verified".
 - **Supabase** handles sign-in and claims and flags (`brand_claims`, `brand_flags`), and holds the product catalogue. Its library is a fixed copy in `vendor/`, loaded in the background by `startPortal`. Search must keep working without it. The brand list is not stored there. The original tables' setup is not in this repo, so look before assuming. Two rules to keep: people can change only their own display name, never their role, and claims, flags and card edits always start unreviewed, with only an admin able to approve them.
@@ -59,6 +68,7 @@ Main parts of `index.html` (search for the name):
 | `runLookup`, `gateBrand`, `buildCard` | Search, the source gate, and the result cards |
 | `toggleProducts`, `productPage` | Products on a brand card, and the ingredients page |
 | `LABELS`, `openLabelForm`, `openReview` | Adding a label, and the owner's review page |
+| `showOffers`, `loadShopDash` (in `shop.js`) | Buying on a product's page, and orders and shops in My Portal |
 | `askAIForBrand` | Asks the AI helper which brand makes a product |
 
 Ratings: 0 investor owned (private equity), 1 publicly traded, 2 recently acquired, 3 large private, 4 independent, 5 indie / women-owned.
@@ -76,4 +86,4 @@ Watch out for:
 
 ## Testing
 
-There are no automated tests. Serve the folder (for example `python3 -m http.server`), open it at phone width and check the change by hand. Test sign-ups, claims, and votes while signed in write to the real database, so block or fake Supabase when testing unless the owner has said yes.
+There are no automated tests. Serve the folder (for example `python3 -m http.server`), open it at phone width and check the change by hand. Test sign-ups, claims, votes and orders while signed in write to the real database, so block or fake Supabase when testing unless the owner has said yes.

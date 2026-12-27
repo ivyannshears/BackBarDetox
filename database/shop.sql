@@ -295,6 +295,13 @@ create function public.pause_offer(p_offer uuid, p_paused boolean) returns void 
 begin perform public.x_admin(); update public.offers set paused = p_paused where id = p_offer; end $$;
 create function public.solve_problem(p_order uuid) returns void language plpgsql security definer set search_path = '' as $$
 begin perform public.x_admin(); update public.orders set problem = null, problem_by = null, code_tries = 0 where id = p_order; end $$;
+-- For when the customer has the product but never gave the code. The 7-day wait still starts from here.
+create function public.owner_done(p_order uuid) returns void language plpgsql security definer set search_path = '' as $$
+begin
+  perform public.x_admin();
+  update public.orders set status = 'done', done_at = now() where id = p_order and status in ('accepted', 'ready');
+  if not found then raise exception 'not possible'; end if;
+end $$;
 create function public.owner_refund(p_order uuid) returns void language plpgsql security definer set search_path = '' as $$
 begin
   perform public.x_admin();
@@ -427,7 +434,7 @@ begin
     update public.orders set status = 'expired', stock_held = false where id = r.id; update public.offers set stock = least(999, stock + r.quantity) where id = r.offer_id; end loop;
   update public.orders set status = 'done', done_at = now() where status = 'ready' and method = 'shipping' and live = p_live and ready_at < now() - interval '10 days' and problem is null;
   for r in select id from public.orders o where status = 'accepted' and accepted_at < now() - interval '7 days' and not exists (select 1 from public.order_emails e where e.order_id = o.id and e.kind = 'late') loop perform public.x_mail_owner(r.id, 'late'); end loop;
-  update public.orders set address = null, person = '' where address is not null and status in ('refunded', 'expired', 'done') and created_at < now() - interval '90 days';
+  update public.orders set address = null, person = '' where person <> '' and status in ('refunded', 'expired', 'done') and created_at < now() - interval '90 days';
   delete from public.orders where status = 'expired' and created_at < now() - interval '30 days';
   delete from public.stripe_events where seen_at < now() - interval '60 days';
   return jsonb_build_object('refunding', (select coalesce(jsonb_agg(id), '[]') from (select id from public.orders where status = 'refunding' and live = p_live limit 20) x),
@@ -450,7 +457,7 @@ begin perform public.x_helper(p_password); update public.order_emails set sent_a
 -- ── who may run what ──
 do $$ declare f record; begin
   for f in select p.oid::regprocedure as sig, p.proname as n from pg_proc p where p.pronamespace = 'public'::regnamespace and (p.proname like 'x\_%' or p.proname like 'shop\_%' or p.proname in
-    ('product_offers', 'start_order', 'my_orders', 'report_order', 'got_order', 'apply_shop', 'save_pickup', 'save_offer', 'my_shop', 'accept_order', 'decline_order', 'ready_order', 'finish_order', 'returned_order', 'owner_shop', 'save_shop_settings', 'set_shop_status', 'pause_offer', 'solve_problem', 'owner_refund', 'owner_release'))
+    ('product_offers', 'start_order', 'my_orders', 'report_order', 'got_order', 'apply_shop', 'save_pickup', 'save_offer', 'my_shop', 'accept_order', 'decline_order', 'ready_order', 'finish_order', 'returned_order', 'owner_shop', 'save_shop_settings', 'set_shop_status', 'pause_offer', 'solve_problem', 'owner_done', 'owner_refund', 'owner_release'))
   loop
     execute format('revoke all on function %s from public, anon, authenticated', f.sig);
     if f.n like 'shop\_%' then execute format('grant execute on function %s to anon', f.sig);
