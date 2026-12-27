@@ -29,7 +29,7 @@ A free, phone-friendly web tool that shows hairstylists who really owns the bran
 
 ## How it's built
 
-- **`index.html` is the entire live app**: styles, page, brand data and logic, in plain HTML/CSS/JavaScript. There is no build step. The only thing installed is the AI library for `api/brand.js`, which Vercel installs itself (`package.json`).
+- **`index.html` is the entire live app**: styles, page, brand data and logic, in plain HTML/CSS/JavaScript. There is no build step. The only thing installed is the AI library for the helpers in `api/`, which Vercel installs itself (`package.json`).
 - **`js/`, `css/` and `data/` are leftovers.** The page never loads them, and their data disagrees with the live data. Editing them changes nothing on the site.
 - **The source gate:** `gateBrand` is the only way brand data reaches the screen. An entry needs `source` (an https link), `sourceName` and `checked` (YYYY-MM-DD), or it shows as "Not verified" with no owner or score. Add `sourceType:"company"` when the source is the brand's own statement. Products and nicknames use `{sameAs:"main brand key"}`, which opens that brand's card.
 - **AI matches products to brands, nothing else.** When someone types a name we don't have, `askAIForBrand` asks `api/brand.js`, which runs on Vercel and picks a brand from its own `BRANDS` list or says it doesn't know. AI never supplies an owner, rating or source. A new brand in `KNOWN` must be added to `BRANDS` too. Never add Ivy Ann Shears to `BRANDS`.
@@ -39,6 +39,13 @@ A free, phone-friendly web tool that shows hairstylists who really owns the bran
   - Visitors can't reach the table. The helper uses two functions, `product_lookup` and `product_save`, with a password kept in Supabase's vault and in Vercel as `CATALOGUE_PASSWORD` (Production only). Never read or print it.
 - **Products and ingredients** are the Supabase tables `products` and `product_labels`. They hold published labels only, anyone can read them, and nobody can write to them from the website. The newest `label_date` wins and older ones are kept.
 - **Allergy watch-outs** come from `ingredients/watch-list.js`, never from AI. Every group needs a medical source that was opened, with the date. It matches whole ingredient names only. `ingredients/names.txt` lists real ingredient names, so misread ones are caught.
+- **Label photos:** a signed-in stylist photographs a label, `api/label.js` copies the words, the stylist checks and sends it, and the owner publishes it. Rules to keep:
+  - The AI only transcribes. Anything it can't read becomes `[unreadable]`, and such a list can never be published as complete.
+  - Only an admin signed in with a two-step code can publish. The database enforces this, not the page. Set up the two-step code before making an account an admin.
+  - Nobody can edit a label after sending it. Visitors never see who sent it, so public photos get a new name.
+  - Limits: 20 photos a person and 100 in total a day (an admin is only held to the 100). Uploads pause at 50 waiting.
+  - Never ask for or save anyone's allergies.
+  - The database part is in `database/label-photos.sql`. Its first line says whether it has been applied.
 - The AI key is `ANTHROPIC_API_KEY` in Vercel's settings. Never put it in the repo or in chat. With no key or credit, unknown names show as "Not verified".
 - **Supabase** handles sign-in and claims and flags (`brand_claims`, `brand_flags`), and holds the product catalogue. Its library is a fixed copy in `vendor/`, loaded in the background by `startPortal`. Search must keep working without it. The brand list is not stored there. The table setup and access rules are not in this repo, so look before assuming. Two rules to keep: people can change only their own display name, never their role, and claims, flags and card edits always start unreviewed, with only an admin able to approve them.
 
@@ -52,6 +59,7 @@ Main parts of `index.html` (search for the name):
 | `INDIE_DIR`, `SPONSORED` | Which brands can be suggested, and when (facts come from `KNOWN`) |
 | `runLookup`, `gateBrand`, `buildCard` | Search, the source gate, and the result cards |
 | `toggleProducts`, `productPage` | Products on a brand card, and the ingredients page |
+| `LABELS`, `openLabelForm`, `openReview` | Adding a label, and the owner's review page |
 | `askAIForBrand` | Asks the AI helper which brand makes a product |
 
 Ratings: 0 investor owned (private equity), 1 publicly traded, 2 recently acquired, 3 large private, 4 independent, 5 indie / women-owned.

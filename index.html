@@ -498,6 +498,10 @@ input:focus,button:focus{outline:none}
 .ingredient-list{font-size:13px;line-height:1.8;color:#3a2e1a;overflow-wrap:anywhere}
 .ingredient-list mark{background:#fbe3b0;border-radius:4px;padding:0 3px}
 .ingredient-list .unknown{border-bottom:2px dotted #c0636d}
+.label-photos{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px}
+.label-photos img{height:190px;border-radius:10px;border:1px solid var(--stone)}
+.label-form textarea{min-height:150px}
+.two-step img{display:block;width:170px;margin:8px auto;background:#fff}
 .product-part{font-weight:800;color:var(--forest);margin:12px 0 4px;font-size:13px}
 </style>
 </head>
@@ -689,6 +693,7 @@ input:focus,button:focus{outline:none}
       <h3>How It Works</h3>
       <p>Search a brand or tap a category. We look it up in our own brand list. If you type a product we don't recognise, we check our product catalogue, then AI works out which brand makes it, and can get that wrong. AI never decides who owns a brand: that comes only from sources we have checked. If we have a source for who owns it, the card shows the owner, a link to the source and the date we checked. If we don't, it says Not Verified. No login is needed to search.</p>
       <p style="margin-top:10px">Product names we don't recognise are sent to Anthropic, the company behind the AI, and saved so the app keeps learning. We don't save who typed them. Please don't type personal details into the search box.</p>
+      <p style="margin-top:10px">Ingredient lists come from label photos sent in by stylists. Anthropic's AI copies the words, the stylist checks them, and we review each one before it appears. Watch-outs come from our own list of medical sources, not from AI. We never ask about or save anyone's allergies.</p>
     </div>
 
     <div class="about-rule"></div>
@@ -777,6 +782,14 @@ input:focus,button:focus{outline:none}
   <div class="portal-body" id="product-body"></div>
 </div>
 
+<div class="portal-modal" id="label-modal">
+  <div class="portal-head">
+    <div><h3 id="label-title">Add a product label</h3><p id="label-sub"></p></div>
+    <button class="portal-close" onclick="closePortalModals()">✕</button>
+  </div>
+  <div class="portal-body label-form"><div id="label-body"></div><div class="portal-status" id="label-status"></div></div>
+</div>
+
 <div class="portal-modal" id="dashboard-modal">
   <div class="portal-head">
     <div>
@@ -788,6 +801,8 @@ input:focus,button:focus{outline:none}
   <div class="portal-body">
     <div id="dashboard-status" class="portal-status" style="display:block">Sign in to load your activity.</div>
     <div class="activity-list" id="activity-list"></div>
+    <div id="label-dash"></div>
+    <button class="product-row" onclick="openAuthModal()">Account and sign out</button>
   </div>
 </div>
 
@@ -834,6 +849,8 @@ function localActivity(){try{const l=JSON.parse(localStorage.getItem(LOCAL_ACTIV
 function saveLocalActivity(item){const list=localActivity();list.unshift({...item,created_at:new Date().toISOString()});localStorage.setItem(LOCAL_ACTIVITY_KEY,JSON.stringify(list.slice(0,50)));}
 function openPortalModal(id){document.getElementById('portal-overlay').style.display='block';document.querySelectorAll('.portal-modal').forEach(m=>m.style.display='none');document.getElementById(id).style.display='block';document.body.style.overflow='hidden';}
 function closePortalModals(){document.getElementById('portal-overlay').style.display='none';document.querySelectorAll('.portal-modal').forEach(m=>m.style.display='none');document.body.style.overflow='';}
+// Signing out must also forget admin rights and any half-finished label
+function forgetLabels(){LABELS.admin=false;LABELS.form=null;LABELS.review=null;LABELS.waiting=[];}
 async function refreshUser(){
   if(!DB){CURRENT_USER=null;updateAuthUI();return null;}
   try{const {data}=await DB.auth.getUser(); CURRENT_USER=data?.user||null;}
@@ -872,7 +889,7 @@ async function signInUser(){
 async function signOutUser(){
   const err=await portalError(()=>DB.auth.signOut());
   if(err){showPortalStatus('auth-status',err,'error');return;}
-  CURRENT_USER=null; updateAuthUI(); showPortalStatus('auth-status','Signed out.','success');
+  CURRENT_USER=null; forgetLabels(); updateAuthUI(); showPortalStatus('auth-status','Signed out.','success');
 }
 async function requireUser(){
   if(!DB) return null;
@@ -924,6 +941,7 @@ function activityRows(rows,note=''){
 async function openDashboard(){
   openPortalModal('dashboard-modal');
   const listEl=document.getElementById('activity-list'); listEl.innerHTML='';
+  document.getElementById('label-dash').innerHTML='';
   const status=document.getElementById('dashboard-status');
   const user=await requireUser();
   if(!user){
@@ -932,6 +950,7 @@ async function openDashboard(){
     listEl.innerHTML=activityRows(local,'Saved on this device only');
     return;
   }
+  loadLabelDash(user);
   status.textContent='Loading your activity...';
   try{
     const [claims,flags]=await Promise.all([
@@ -3427,8 +3446,8 @@ const PRODUCTS={list:{},open:null,names:null};
 async function loadProducts(brandName){
   const brandKey=compactBrandKey(brandName);
   if(!PRODUCTS.list[brandKey]){
-    const url=SUPABASE_URL+'/rest/v1/products?select=id,name,shade,size,country,product_labels(parts,complete,label_date)'
-      +'&product_labels.withdrawn=is.false&product_labels.order=label_date.desc&product_labels.limit=1&order=name&limit=1000&brand_key=eq.'+brandKey;
+    const url=SUPABASE_URL+'/rest/v1/products?select=id,name,shade,size,country,product_labels(id,parts,complete,label_date,photos)'
+      +'&product_labels.withdrawn=is.false&product_labels.order=label_date.desc,published_at.desc&product_labels.limit=1&order=name&limit=1000&brand_key=eq.'+brandKey;
     const res=await fetch(url,{headers:{apikey:SUPABASE_KEY},signal:AbortSignal.timeout(8000)});
     if(!res.ok) throw new Error('products '+res.status);
     PRODUCTS.list[brandKey]=(await res.json()).filter(p=>p.product_labels?.length).map(p=>({...p,brand:brandName,label:p.product_labels[0]}));
@@ -3446,7 +3465,7 @@ async function toggleProducts(i,open){
   box.hidden=open?false:!box.hidden;
   if(box.hidden||box.dataset.loaded) return;
   box.dataset.loaded='1'; box.textContent='Loading products…';
-  const add=`<button class="product-row" onclick="reportProduct(this.dataset.brand,'')" data-brand="${esc(card.name)}">＋ Ask us to add a product</button>`;
+  const add=`<button class="product-row" onclick="openLabelForm(this.dataset.brand)" data-brand="${esc(card.name)}">📷 Add a product label</button>`;
   try{
     const products=await loadProducts(card.name), typed=typedProducts(card);
     const match=p=>typed.some(t=>compactBrandKey(p.name)===t);
@@ -3491,13 +3510,260 @@ function productPage(p,realNames){
     ${notFull}${none}${outs.join('')}
     ${outs.some(o=>o.includes('Alpha-gal'))?`<div class="check-note">Coming from a mammal doesn't prove an ingredient contains alpha-gal, and people react differently.</div>`:''}
     <div class="product-part">Ingredients</div>${list}
-    <button class="product-row" data-brand="${esc(p.brand)}" data-product="${esc([p.name,p.shade,p.size].filter(Boolean).join(', '))}" onclick="reportProduct(this.dataset.brand,this.dataset.product)">🚩 Report a problem with this product</button>`;
+    ${publishedPhotos(p.label)}
+    <button class="product-row" data-brand="${esc(p.brand)}" data-product="${esc([p.name,p.shade,p.size].filter(Boolean).join(', '))}" onclick="reportProduct(this.dataset.brand,this.dataset.product)">🚩 Report a problem with this product</button>
+    ${LABELS.admin?`<button class="product-row" onclick="hideLabel('${esc(compactBrandKey(p.brand))}',this.dataset.id)" data-id="${esc(p.id)}">🙈 Take this list off the site</button>`:''}`;
 }
+// ── LABEL PHOTOS ───────────────────────────────────────────
+// A signed-in stylist photographs a label, api/label.js copies the words, the stylist checks and
+// sends it, and only the admin (signed in with a two-step code) can publish it. The database
+// enforces all of this; the buttons here only make it easy.
+const LABELS={admin:false,form:null,waiting:[],review:null};
+const PUBLISHED_PHOTO=/^[0-9a-f-]{36}\.jpg$/;
+const LABEL_LIMITS={
+  you:"You've reached today's limit of 20 photos. Try again tomorrow.",
+  everyone:"Today's photo limit for everyone is used up. Try again tomorrow.",
+  paused:'Lots of labels are waiting to be checked, so new ones are paused. Please try again in a few days.',
+  signin:'Please sign in again, then try once more.',
+  photo:"The photos couldn't be opened. Please choose them again.",
+};
+const LABEL_LATER="Label reading isn't available right now. Please try again later. Nothing was sent.";
+const labelStatus=(msg,kind)=>showPortalStatus('label-status',msg,kind);
+const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const field=(id,label,value,max)=>`<div class="portal-field"><label for="${id}">${label}</label><input id="${id}" maxlength="${max}" value="${esc(value)}"></div>`;
+const valueOf=id=>document.getElementById(id).value.trim();
+// Runs a database or photo request. Returns its data, or throws its error.
+async function ask(request){const {data,error}=await request; if(error) throw error; return data;}
+
+async function openLabelForm(brand){
+  const user=await requireUser();
+  if(!user){openAuthModal(); showPortalStatus('auth-status',DB?'Please sign in to add a product label.':PORTAL_UNAVAILABLE,'error'); return;}
+  LABELS.form={brand,user,paths:new Map(),busy:false};
+  document.getElementById('label-title').textContent='Add a product label';
+  document.getElementById('label-sub').textContent=brand;
+  document.getElementById('label-body').innerHTML=`
+    <p class="portal-help">Take clear, close photos in good light. Keep people and personal papers out of the picture. The words are read by AI (Anthropic), then you check them.</p>
+    ${[['front','Front of the product'],['label','Ingredient list'],['label2','Rest of the ingredients, or the second bottle (optional)']].map(([id,t])=>`<div class="portal-field"><label for="photo-${id}">${t}</label><input id="photo-${id}" type="file" accept="image/*"></div>`).join('')}
+    <div class="portal-actions"><button class="portal-submit" id="label-read" onclick="readLabelPhotos()">Read the label</button></div>`;
+  document.getElementById('label-status').style.display='none';
+  openPortalModal('label-modal');
+}
+// Redraws the photo smaller. This also drops hidden details such as where it was taken.
+async function shrinkPhoto(file){
+  const url=URL.createObjectURL(file);
+  try{
+    const img=new Image(); img.src=url; await img.decode();
+    const scale=Math.min(1,2400/Math.max(img.naturalWidth,img.naturalHeight));
+    const canvas=document.createElement('canvas');
+    canvas.width=Math.round(img.naturalWidth*scale); canvas.height=Math.round(img.naturalHeight*scale);
+    canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+    for(const quality of [.88,.7,.5]){
+      const blob=await new Promise(done=>canvas.toBlob(done,'image/jpeg',quality));
+      if(blob&&blob.size<3e6) return blob;
+    }
+    throw 0;
+  }finally{URL.revokeObjectURL(url);}
+}
+async function readLabelPhotos(){
+  const form=LABELS.form, files=['front','label','label2'].map(id=>document.getElementById('photo-'+id).files[0]);
+  if(form.busy) return;
+  if(!files[0]||!files[1]){labelStatus('Please add a photo of the front and one of the ingredient list.','error');return;}
+  form.busy=true; document.getElementById('label-read').disabled=true;
+  try{
+    labelStatus('Sending the photos…');
+    const chosen=files.filter(Boolean);
+    for(const file of chosen){
+      if(form.paths.has(file)) continue;
+      let photo;
+      try{photo=await shrinkPhoto(file);}
+      catch(e){labelStatus(`"${file.name}" couldn't be opened as a photo. Please choose another.`,'error');return;}
+      const path=`${form.user.id}/${crypto.randomUUID()}.jpg`;
+      try{await ask(DB.storage.from('label-photos').upload(path,photo,{contentType:'image/jpeg'}));}
+      catch(e){labelStatus("The photos couldn't be sent. You may have reached today's limit, or new labels may be paused. Please try again later.",'error');return;}
+      form.paths.set(file,path);
+    }
+    form.photos=chosen.map(f=>form.paths.get(f));
+    form.date=[new Date(files[1].lastModified||Date.now()).toISOString().slice(0,10),today()].sort()[0];
+    labelStatus('Reading the label. This can take half a minute…');
+    const session=(await ask(DB.auth.getSession())).session;
+    const res=await fetch('/api/label',{method:'POST',headers:{'Content-Type':'application/json',authorization:'Bearer '+session?.access_token},body:JSON.stringify({photos:form.photos}),signal:AbortSignal.timeout(65000)});
+    const read=await res.json();
+    if(LABELS.form!==form) return; // closed and started again meanwhile
+    if(!res.ok){labelStatus(LABEL_LIMITS[read.error]||LABEL_LATER,'error');return;}
+    if(read.problem==='not_a_label'){labelStatus("We couldn't see an ingredient list. Please take another photo of it.",'error');return;}
+    if(read.problem!=='none'){labelStatus('That photo is too blurry to read safely. Please take another, closer and in good light.','error');return;}
+    await loadIngredientNames();
+    if(LABELS.form===form) showLabelCheck(read);
+  }catch(e){labelStatus(LABEL_LATER,'error');}
+  finally{form.busy=false; const b=document.getElementById('label-read'); if(b) b.disabled=false;}
+}
+// The editable copy of a label, used by the stylist and by the owner
+function labelFields(x){
+  return field('lab-name','Product name',x.name,120)+field('lab-shade','Shade (if it has one)',x.shade,80)+field('lab-size','Size',x.size,40)+field('lab-country','Country it was bought in',x.country||'US',40)
+    +x.parts.map((p,i)=>`${x.parts.length>1||p.name?field('lab-part-'+i,'Part '+(i+1),p.name,60):''}<div class="portal-field"><label for="lab-ing-${i}">Ingredients</label><textarea class="lab-ing" id="lab-ing-${i}" maxlength="6000" oninput="showLabelHints()">${esc(p.ingredients)}</textarea></div>`).join('')
+    +'<div class="check-note" id="lab-hints"></div>';
+}
+function labelParts(){
+  return [...document.querySelectorAll('.lab-ing')].map((t,i)=>({name:document.getElementById('lab-part-'+i)?.value.trim()||'',ingredients:t.value.trim()})).filter(p=>p.ingredients);
+}
+const hasUnread=parts=>parts.some(p=>/unreadable/i.test(p.ingredients));
+async function showLabelHints(){
+  const names=await loadIngredientNames(), box=document.getElementById('lab-hints');
+  if(!box) return;
+  const parts=labelParts(), unknown=parts.flatMap(p=>Ingredients.checkIngredients(p.ingredients,{realNames:names}).unknown).filter(n=>!/unreadable/i.test(n));
+  const notes=[];
+  if(hasUnread(parts)) notes.push("Some words couldn't be read and are marked <strong>[unreadable]</strong>. If you can read them on the bottle, type them in. If not, leave the mark. Never guess.");
+  if(names&&unknown.length) notes.push(`Check these spellings against the bottle: <strong>${esc(unknown.join(', '))}</strong>`);
+  if(LABELS.review) notes.push(labelChanges(parts));
+  box.innerHTML=notes.join('<br><br>')||'Every name is one we know. Please still compare each one with the bottle.';
+}
+function showLabelCheck(read){
+  LABELS.review=null;
+  document.getElementById('label-sub').textContent=LABELS.form.brand+' · Compare every word with the bottle';
+  document.getElementById('label-body').innerHTML=(read.brand&&compactBrandKey(read.brand)!==compactBrandKey(LABELS.form.brand)?`<div class="check-note">The bottle seems to say <strong>${esc(read.brand)}</strong>. You're adding this to <strong>${esc(LABELS.form.brand)}</strong>. Is that the right brand?</div>`:'')
+    +labelFields(read)
+    +`<div class="portal-field"><label for="lab-date">When was the photo taken?</label><input id="lab-date" type="date" max="${today()}" value="${esc(LABELS.form.date)}"></div>
+    <p class="portal-help">Nothing is public until it has been reviewed. You can't change it after sending.</p>
+    <div class="portal-actions"><button class="portal-submit" id="label-send" onclick="sendLabel()">It matches the bottle. Send it</button><button class="portal-muted" onclick="openLabelForm(LABELS.form.brand)">Start again</button></div>`;
+  document.getElementById('label-status').style.display='none';
+  showLabelHints();
+}
+async function sendLabel(){
+  const form=LABELS.form, parts=labelParts(), button=document.getElementById('label-send');
+  if(!valueOf('lab-name')||!parts.length||!valueOf('lab-date')){labelStatus('Please fill in the product name, the ingredients and the photo date.','error');return;}
+  button.disabled=true;
+  try{
+    await ask(DB.rpc('send_label',{p_brand:form.brand,p_name:valueOf('lab-name'),p_shade:valueOf('lab-shade'),p_size:valueOf('lab-size'),p_country:valueOf('lab-country')||'US',p_parts:parts,p_photos:form.photos,p_label_date:valueOf('lab-date')}));
+    document.getElementById('label-body').innerHTML='';
+    labelStatus('Sent. Thank you! It will appear once it has been reviewed.','success');
+  }catch(e){
+    button.disabled=false;
+    const why=String(e?.message||'');
+    labelStatus(why.includes('paused')?LABEL_LIMITS.paused:why.includes('daily limit')?LABEL_LIMITS.you:why.includes('already sent')?'This label was already sent.':'Not sent. Please try again.','error');
+  }
+}
+function publishedPhotos(label){
+  const photos=(label.photos||[]).filter(p=>PUBLISHED_PHOTO.test(p)).map(p=>`${SUPABASE_URL}/storage/v1/object/public/label-published/${p}`);
+  return photos.length?`<div class="product-part">Label photo</div><div class="label-photos">${photos.map(u=>`<a href="${u}" target="_blank" rel="noopener noreferrer"><img src="${u}" alt="Photo of the ingredient label" loading="lazy"></a>`).join('')}</div>`:'';
+}
+
+// ── THE OWNER'S REVIEW, AND TWO-STEP SIGN-IN ───────────────
+async function loadLabelDash(user){
+  const box=document.getElementById('label-dash');
+  try{
+    const [admin,level,mine]=await Promise.all([ask(DB.rpc('is_label_admin')),ask(DB.auth.mfa.getAuthenticatorAssuranceLevel()),
+      ask(DB.from('label_submissions').select('brand_name,name,status,note,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(20))]);
+    LABELS.admin=admin===true;
+    LABELS.waiting=LABELS.admin?await ask(DB.from('label_submissions').select('*').eq('status','waiting').order('created_at').limit(50)):[];
+    const says={waiting:'Waiting for review',published:'Published',rejected:'Not published'};
+    box.innerHTML=(LABELS.admin?`<div class="product-part">Labels to review (${LABELS.waiting.length})</div>${LABELS.waiting.map((x,i)=>`<button class="product-row" onclick="openReview(${i})">${esc(x.brand_name)} · ${esc(x.name)}<small>${esc(new Date(x.created_at).toLocaleDateString())}</small></button>`).join('')}`:'')
+      +(mine.length?`<div class="product-part">Labels you sent</div>${mine.map(x=>`<div class="activity-item"><strong>${esc(x.brand_name)}</strong> ${esc(x.name)}<br>${says[x.status]||''}${x.note?': '+esc(x.note):''}</div>`).join('')}`:'')
+      +(level.currentLevel==='aal2'?'':level.nextLevel==='aal2'?twoStepForm('Enter the 6-digit code from your authenticator app.'):`<button class="product-row" onclick="setUpTwoStep()">🔐 Set up two-step sign-in</button>`);
+  }catch(e){LABELS.admin=false; box.innerHTML='';}
+}
+function twoStepForm(text){
+  return `<div class="two-step"><div class="product-part">Two-step sign-in</div><p class="portal-help">${text}</p><div class="portal-field"><label for="two-step-code">6-digit code</label><input id="two-step-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></div><div class="portal-actions"><button class="portal-submit" onclick="confirmTwoStep()">Confirm code</button></div><div class="portal-status" id="two-step-status"></div></div>`;
+}
+async function setUpTwoStep(){
+  const box=document.getElementById('label-dash');
+  try{
+    // Clear a set-up that was started but never finished
+    for(const f of (await ask(DB.auth.mfa.listFactors())).all.filter(f=>f.status!=='verified')) await ask(DB.auth.mfa.unenroll({factorId:f.id}));
+    const {totp}=await ask(DB.auth.mfa.enroll({factorType:'totp',friendlyName:'Authenticator app'}));
+    box.innerHTML=twoStepForm(`Open an authenticator app, such as Google Authenticator or your phone's password app. Scan this square, or on this phone <a href="${esc(totp.uri)}">tap here to add it</a>. You can also type in this key: <strong style="overflow-wrap:anywhere">${esc(totp.secret)}</strong><img src="${esc(totp.qr_code)}" alt="Two-step sign-in code to scan">`);
+  }catch(e){box.innerHTML='<div class="check-note">Two-step sign-in could not be set up. Please try again later.</div>';}
+}
+async function confirmTwoStep(){
+  try{
+    const all=(await ask(DB.auth.mfa.listFactors())).all;
+    const factor=all.find(f=>f.status==='verified')||all[0];
+    await ask(DB.auth.mfa.challengeAndVerify({factorId:factor.id,code:valueOf('two-step-code')}));
+  }catch(e){showPortalStatus('two-step-status',"That code didn't work. Wait for the next one and try again.",'error');return;}
+  openDashboard();
+}
+async function openReview(i){
+  const x=LABELS.waiting[i], key=compactBrandKey(x.brand_name);
+  const review=LABELS.review={...x,key,current:null};
+  document.getElementById('label-title').textContent='Review a label';
+  document.getElementById('label-sub').textContent=x.brand_name+' · photo from '+x.label_date;
+  const body=document.getElementById('label-body');
+  document.getElementById('label-status').style.display='none';
+  body.textContent='Loading…'; openPortalModal('label-modal');
+  try{
+    delete PRODUCTS.list[key];
+    const [links,products]=await Promise.all([ask(DB.storage.from('label-photos').createSignedUrls(x.photos,3600)),loadProducts(x.brand_name),loadIngredientNames()]);
+    if(LABELS.review!==review) return;
+    const same=p=>['name','shade','size','country'].every(k=>String(p[k]).toLowerCase()===String(x[k]).toLowerCase());
+    review.current=products.find(same)?.label||null;
+    body.innerHTML=`<div class="label-photos">${links.map(l=>`<a href="${esc(l.signedUrl)}" target="_blank" rel="noopener noreferrer"><img src="${esc(l.signedUrl)}" alt="Photo sent in"></a>`).join('')}</div>
+      ${S.brandIndex.has(key)?'':`<div class="check-note"><strong>${esc(x.brand_name)}</strong> isn't on our brand list yet.</div>`}
+      ${labelFields(x)}
+      <p class="portal-help"><label><input type="checkbox" id="lab-complete"> I compared every word with the photo, and the whole list is shown</label></p>
+      <p class="portal-help"><label><input type="checkbox" id="lab-show-photo" checked> Show the ingredient photo on the site</label></p>
+      <div class="portal-actions"><button class="portal-submit lab-act" onclick="publishLabel()">Publish</button></div>
+      ${field('lab-note','Reason, if you reject it (the sender sees this)','',300)}
+      <div class="portal-actions"><button class="portal-muted lab-act" onclick="rejectLabel()">Reject</button></div>`;
+    showLabelHints();
+  }catch(e){body.textContent=''; labelStatus("This label couldn't be loaded. Please try again.",'error');}
+}
+// What differs from the list that is public now
+function labelChanges(parts){
+  const now=LABELS.review.current;
+  if(!now) return 'This is a new product.';
+  const names=list=>new Map(list.flatMap(p=>Ingredients.splitIngredients(p.ingredients).map(x=>[Ingredients.key(x.name),x.name])));
+  const before=names(now.parts), after=names(parts);
+  const added=[...after].filter(([k])=>!before.has(k)).map(x=>x[1]), gone=[...before].filter(([k])=>!after.has(k)).map(x=>x[1]);
+  return (now.label_date>LABELS.review.label_date?`<strong>This photo is older than the public one (${esc(now.label_date)}), so the public list will stay.</strong><br>`:'')
+    +(added.length||gone.length?`Compared with the public list:${added.length?`<br>➕ Added: <strong>${esc(added.join(', '))}</strong>`:''}${gone.length?`<br>➖ Gone: <strong>${esc(gone.join(', '))}</strong>`:''}`:'Same ingredients as the public list.');
+}
+const reviewButtons=on=>document.querySelectorAll('.lab-act').forEach(b=>b.disabled=!on);
+async function publishLabel(){
+  const x=LABELS.review, parts=labelParts(), complete=document.getElementById('lab-complete').checked;
+  if(!valueOf('lab-name')||!parts.length){labelStatus('Please fill in the product name and the ingredients.','error');return;}
+  if(complete&&hasUnread(parts)){labelStatus('Part of this list is marked [unreadable], so it can\'t be published as the whole list. Untick the first box to publish it as "Not fully checked".','error');return;}
+  reviewButtons(false); labelStatus('Publishing…');
+  const copies=[], photos=DB.storage.from('label-photos');
+  try{
+    // The public copy gets a new name, so it never shows who sent it
+    if(document.getElementById('lab-show-photo').checked) for(const from of x.photos.slice(1)){
+      const to=crypto.randomUUID()+'.jpg';
+      await ask(photos.copy(from,to,{destinationBucket:'label-published'})); copies.push(to);
+    }
+    await ask(DB.rpc('publish_label',{p_id:x.id,p_brand_key:x.key,p_name:valueOf('lab-name'),p_shade:valueOf('lab-shade'),p_size:valueOf('lab-size'),p_country:valueOf('lab-country')||'US',p_parts:parts,p_complete:complete,p_photos:copies}));
+  }catch(e){
+    if(copies.length) await DB.storage.from('label-published').remove(copies).catch(()=>{});
+    reviewButtons(true); labelStatus('Not published. Please try again.','error'); return;
+  }
+  await finishReview(x,complete?'Published.':'Published as "Not fully checked".');
+}
+async function rejectLabel(){
+  const x=LABELS.review;
+  reviewButtons(false);
+  try{await ask(DB.rpc('reject_label',{p_id:x.id,p_note:valueOf('lab-note')}));}
+  catch(e){reviewButtons(true); labelStatus('Not saved. Please try again.','error'); return;}
+  await finishReview(x,'Rejected.');
+}
+async function finishReview(x,message){
+  delete PRODUCTS.list[x.key];
+  await DB.storage.from('label-photos').remove(x.photos).catch(()=>{}); // the private photos have done their job
+  document.getElementById('label-body').innerHTML='<div class="portal-actions"><button class="portal-submit" onclick="openDashboard()">Back to the list</button></div>';
+  labelStatus(message,'success');
+}
+async function hideLabel(brandKey,id){
+  const label=PRODUCTS.list[brandKey]?.find(p=>p.id===id)?.label;
+  if(!label||!confirm('Take this list off the site? An older list for this product will show instead, if there is one.')) return;
+  try{
+    await ask(DB.rpc('hide_label',{p_label:label.id}));
+    if(label.photos?.length) await DB.storage.from('label-published').remove(label.photos).catch(()=>{});
+    delete PRODUCTS.list[brandKey]; closePortalModals(); renderResults();
+  }catch(e){alert("That didn't work. Please sign in with your two-step code and try again.");}
+}
+
 // Uses the existing claim form, so reports land where the owner already reviews things
 function reportProduct(brand,product){
   openClaimModal(brand);
-  document.getElementById('claim-subtitle').textContent=product?`Tell us what's wrong with ${product} by ${brand}.`:`Tell us which ${brand} product to add.`;
-  document.getElementById('claim-note').value=product?`Problem with product: ${product}. `:'Please add this product: ';
+  document.getElementById('claim-subtitle').textContent=`Tell us what's wrong with ${product} by ${brand}.`;
+  document.getElementById('claim-note').value=`Problem with product: ${product}. `;
 }
 
 // ── WHICH BRAND MAKES THIS PRODUCT? ────────────────────────
