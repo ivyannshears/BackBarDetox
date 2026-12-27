@@ -1501,6 +1501,7 @@ function getCardPhoto(r){
 // An entry is only shown as fact when it has all three of:
 //   source:"https://..."  sourceName:"Who published it"  checked:"YYYY-MM-DD"
 // Add sourceType:"company" when the source is the brand's own statement.
+// Add partInvestor:true when an investment firm owns part of a tier 3 brand, so the card doesn't say "No".
 // Entries without them are UNPROVEN research leads and appear as "Not verified",
 // whatever the notes and section headings below say.
 // This list is for brands, not products. A product or nickname only points to its brand,
@@ -3084,8 +3085,8 @@ const KNOWN = {
   "mielle": {displayName:"Mielle Organics",owner:"Procter & Gamble, publicly traded",tier:1,source:"https://cosmeticsbusiness.com/mielle-named-first-textured-hair-care-partner-NFL",sourceName:"Cosmetics Business",checked:"2026-12-26"},
   "tigi": {displayName:"TIGI",owner:"Yellow Wood Partners (private equity), through Evermark",tier:0,source:"https://www.prnewswire.com/news-releases/yellow-wood-partners-portfolio-companies-suave-brands-and-elida-beauty-complete-merger-to-create-evermark-a-leading-global-platform-of-personal-care-brands-302665473.html",sourceName:"Yellow Wood Partners press release, January 2026",sourceType:"company",checked:"2026-12-26"},
   "amika": {displayName:"Amika",owner:"Bansk Group (investment firm), majority owner",tier:0,source:"https://www.prnewswire.com/news-releases/bansk-group-to-acquire-a-majority-stake-in-industry-leading-haircare-brands-amika-and-eva-nyc-301546278.html",sourceName:"Bansk Group press release, 2022",sourceType:"company",checked:"2026-12-26"},
-  "r+co": {displayName:"R+Co",owner:"Luxury Brand Partners, privately held",tier:3,note:"An outside investor, Bookend Capital Partners, bought a minority share of Luxury Brand Partners in 2020.",source:"https://www.luxurybrandpartners.com/brands/",sourceName:"Luxury Brand Partners",sourceType:"company",checked:"2026-12-26"},
-  "igk": {displayName:"IGK",owner:"Luxury Brand Partners, privately held",tier:3,note:"An outside investor, Bookend Capital Partners, bought a minority share of Luxury Brand Partners in 2020.",source:"https://www.luxurybrandpartners.com/brands/",sourceName:"Luxury Brand Partners",sourceType:"company",checked:"2026-12-26"},
+  "r+co": {displayName:"R+Co",owner:"Luxury Brand Partners, privately held",tier:3,partInvestor:true,note:"An outside investor, Bookend Capital Partners, bought a minority share of Luxury Brand Partners in 2020.",source:"https://www.luxurybrandpartners.com/brands/",sourceName:"Luxury Brand Partners",sourceType:"company",checked:"2026-12-26"},
+  "igk": {displayName:"IGK",owner:"Luxury Brand Partners, privately held",tier:3,partInvestor:true,note:"An outside investor, Bookend Capital Partners, bought a minority share of Luxury Brand Partners in 2020.",source:"https://www.luxurybrandpartners.com/brands/",sourceName:"Luxury Brand Partners",sourceType:"company",checked:"2026-12-26"},
   "vegamour": {displayName:"Vegamour",owner:"Belle Brands, formed by the investment firm Windsong Global",tier:0,source:"https://www.prnewswire.com/news-releases/belle-brands-acquires-vegamour-302873723.html",sourceName:"Belle Brands press release, September 2026",sourceType:"company",checked:"2026-12-26"},
   "cantu": {displayName:"Cantu",owner:"CVC Capital Partners (private equity), through Arthēa",tier:0,note:"Arthēa is the new name for PDC Brands, since August 2026.",source:"https://www.prnewswire.com/news-releases/yellow-wood-partners-completes-1425-billion-sale-of-pdc-brands-to-cvc-capital-partners-300483282.html",sourceName:"Yellow Wood Partners press release, 2017",sourceType:"company",checked:"2026-12-26"},
   "madison reed": {displayName:"Madison Reed",owner:"Privately held, backed by venture capital firms",tier:0,source:"https://www.madison-reed.com/about/team",sourceName:"Madison Reed",sourceType:"company",checked:"2026-12-26"},
@@ -3113,9 +3114,40 @@ const KNOWN = {
   "chi": {displayName:"CHI",owner:"Farouk Shami, through Farouk Systems",tier:4,source:"https://farouk.com/blog/category/press-releases/",sourceName:"Farouk Systems",sourceType:"company",checked:"2026-12-26"},
   "framar": {displayName:"Framar",owner:"Family-owned (Canada)",tier:4,womenFounded:true,source:"https://framar.com/pages/our-story",sourceName:"Framar",sourceType:"company",checked:"2026-12-26"},
   "malibu c": {displayName:"Malibu C",owner:"Its employees, through an employee ownership trust",tier:4,note:"Founder Tom Porter sold the company to the employee trust in 2024.",source:"https://malibuc.com/pages/facts",sourceName:"Malibu C",sourceType:"company",checked:"2026-12-26"},
+  "bio ionic": {displayName:"Bio Ionic",owner:"ACON Investments (private equity), through Beauty by Imagination",tier:0,source:"https://bbicompany.com/about/",sourceName:"Beauty by Imagination",sourceType:"company",checked:"2026-12-27"},
+  "fromm": {displayName:"Fromm",owner:"Firelight Capital Partners (investment firm)",tier:0,note:"The Johnson family kept a share. Firelight still listed Fromm in August 2025.",source:"https://www.prnewswire.com/news-releases/firelight-capital-partners-announces-acquisition-of-fromm-international-302025526.html",sourceName:"Firelight Capital press release, January 2024",sourceType:"company",checked:"2026-12-27"},
+  "aquage": {displayName:"Aquage",owner:"Transom Capital (private equity), through Beauty Quest Group",tier:0,source:"https://transomcap.com/news/rusk-aquage-and-one-n-only-beauty-quest-groups-portfolio-of-leading-professional-brands-honored-in-beauty-launchpads-2025-readers-choice-awar/",sourceName:"Transom Capital, November 2025",sourceType:"company",checked:"2026-12-27"},
+  "rusk": {displayName:"Rusk",owner:"Transom Capital (private equity), through Beauty Quest Group",tier:0,source:"https://transomcap.com/news/rusk-aquage-and-one-n-only-beauty-quest-groups-portfolio-of-leading-professional-brands-honored-in-beauty-launchpads-2025-readers-choice-awar/",sourceName:"Transom Capital, November 2025",sourceType:"company",checked:"2026-12-27"},
+  "ion": {displayName:"Ion",owner:"Sally Beauty Holdings, publicly traded (NYSE)",tier:1,source:"https://www.sallybeautyholdings.com/our-business/sally-beauty",sourceName:"Sally Beauty Holdings",sourceType:"company",checked:"2026-12-27"},
+  "oster": {displayName:"Oster",owner:"Newell Brands, publicly traded",tier:1,source:"https://www.newellbrands.com/our-brands/oster",sourceName:"Newell Brands",sourceType:"company",checked:"2026-12-27"},
+  "divi": {displayName:"Divi",owner:"Privately held, with investment firm Norwest as a minority investor",tier:2,note:"We found no page that says who holds the rest.",source:"https://dallasinnovates.com/dallas-based-scalp-hair-health-brand-divi-snags-minority-investment-from-california-vc-firm/",sourceName:"Dallas Innovates, November 2024",checked:"2026-12-27"},
+  "maria nila": {displayName:"Maria Nila",owner:"Privately held (Sweden), with investment firm L Catterton as a minority owner",tier:3,partInvestor:true,note:"The founders' son, Marcus Wikström, stayed on as CEO.",source:"https://marianila.com/blogs/blog/maria-nila-l-catterton",sourceName:"Maria Nila, September 2023",sourceType:"company",checked:"2026-12-27"},
+  "surface hair": {displayName:"Surface Hair",owner:"Privately held (Canada), with investment firms PFM Capital and Roynat as investors",tier:3,partInvestor:true,note:"The companies have not said how big the investors' share is.",source:"https://www.pfm.ca/pfm-capital-inc-and-roynat-equity-partners-invest-in-saskatchewan-beauty-brand-surface-hair-health-art",sourceName:"PFM Capital, February 2022",sourceType:"company",checked:"2026-12-27"},
+  "product club": {displayName:"Product Club",owner:"The Burmax Company, a family-owned beauty supplier",tier:3,source:"https://www.oaklins.com/ar/en/deals/103737/",sourceName:"Oaklins, adviser on the sale",checked:"2026-12-27"},
+  "dyson": {displayName:"Dyson",owner:"Dyson family",tier:3,source:"https://www.dyson.co.uk/content/dam/dyson/documents/uk/FY24-Corporate-Governance-Statement.pdf",sourceName:"Dyson governance statement, 2024",sourceType:"company",checked:"2026-12-27"},
+  "keune": {displayName:"Keune",owner:"Keune family (Netherlands)",tier:5,bcorp:true,source:"https://keune.com/about",sourceName:"Keune",sourceType:"company",checked:"2026-12-27"},
+  "oligo professionnel": {displayName:"Oligo Professionnel",owner:"Family-owned (Canada), run by the Cohen brothers",tier:4,source:"https://www.newswire.ca/news-releases/oligo-professionnel-strengthens-its-presence-in-quebec-by-joining-the-beaute-star-network-803789034.html",sourceName:"Oligo press release, January 2026",sourceType:"company",checked:"2026-12-27"},
+  "philip kingsley": {displayName:"Philip Kingsley",owner:"Kingsley family (UK)",tier:4,note:"The UK company register also lists three Kingsley family members in control.",source:"https://www.philipkingsley.co.uk/about/philip-kingsley/philip-kingsley-the-man",sourceName:"Philip Kingsley",sourceType:"company",checked:"2026-12-27"},
+  "slick gorilla": {displayName:"Slick Gorilla",owner:"Arya Farbod and Arash Farbod (UK)",tier:4,source:"https://find-and-update.company-information.service.gov.uk/company/10375807/persons-with-significant-control",sourceName:"UK company register",checked:"2026-12-27"},
+  "eufora": {displayName:"Eufora",owner:"Family-owned",tier:4,source:"https://eufora.net",sourceName:"Eufora",sourceType:"company",checked:"2026-12-27"},
+  "loma": {displayName:"LOMA",owner:"Independently owned",tier:4,source:"https://www.trubeautyconcepts.com/media/pdf/trubeauty/lomabrandinfoupdated.pdf",sourceName:"LOMA brand sheet from its distributor, 2024",checked:"2026-12-27"},
+  "innersense": {displayName:"Innersense",owner:"Founders Greg and Joanne Starkman",tier:5,womenOwned:true,womenFounded:true,note:"Provenance lists it as more than half women-owned.",source:"https://www.provenance.org/brands/innersense",sourceName:"Provenance, November 2026",checked:"2026-12-27"},
+  "rizos curls": {displayName:"Rizos Curls",owner:"Founder Julissa Prado, self-funded",tier:5,womenOwned:true,womenFounded:true,source:"https://dailybruin.com/2026/05/03/alumnus-julissa-prado-founder-of-rizos-curls-makes-waves-in-hair-care-industry",sourceName:"Daily Bruin, May 2026",checked:"2026-12-27"},
+  "camille rose": {displayName:"Camille Rose",owner:"Founder Janell Stephens, self-funded",tier:5,womenOwned:true,womenFounded:true,source:"https://www.aol.com/build-beauty-empire-according-camille-140000135.html",sourceName:"Elle interview on AOL, February 2025",checked:"2026-12-27"},
+  "beachwaver": {displayName:"Beachwaver",owner:"Women-owned, privately held",tier:5,womenOwned:true,source:"https://www.retailitinsights.com/doc/growvana-and-the-beachwaver-co-announce-strategic-partnership-to-expand-across-digital-and-retail-commerce-0001",sourceName:"Beachwaver and Growvana press release, March 2026",sourceType:"company",checked:"2026-12-27"},
+  "lunar tides": {displayName:"Lunar Tides",owner:"Women-owned and operated since 2013",tier:5,womenOwned:true,source:"https://lunartideshair.com/pages/about-us",sourceName:"Lunar Tides",sourceType:"company",checked:"2026-12-27"},
 
   // Nicknames and product lines of the brands above
   "wella professionals": {sameAs:"wella"},
+  "surface": {sameAs:"surface hair"},
+  "oligo": {sameAs:"oligo professionnel"},
+  "keune hair": {sameAs:"keune"},
+  "rusk hair": {sameAs:"rusk"},
+  "fromm international": {sameAs:"fromm"},
+  "oster professional": {sameAs:"oster"},
+  "divi scalp": {sameAs:"divi"},
+  "innersense organic": {sameAs:"innersense"},
+  "camille rose naturals": {sameAs:"camille rose"},
   "kérastase": {sameAs:"kerastase"},
   "bumble & bumble": {sameAs:"bumble and bumble"},
   "schwarzkopf professional": {sameAs:"schwarzkopf"},
@@ -3318,7 +3350,7 @@ function gateBrand(typedName,data){
   }
   return {
     name:data.displayName||typedName, owner:data.owner, tier:data.tier, note:data.note||'',
-    indie:data.tier>=4, womenOwned:data.womenOwned===true, womenFounded:data.womenFounded===true, bcorp:data.bcorp===true,
+    indie:data.tier>=4, womenOwned:data.womenOwned===true, womenFounded:data.womenFounded===true, bcorp:data.bcorp===true, partInvestor:data.partInvestor===true,
     source, sourceName:data.sourceName, companyStatement:data.sourceType==='company', checked:data.checked
   };
 }
@@ -4035,7 +4067,7 @@ function buildCard(r,i){
         <div class="score-bar-bg"><div class="score-bar-fill" style="width:${tc.score}%;background:${tc.bar}"></div></div>
       </div>`}
       ${r.unverified?`<div class="unverified-note">${UNVERIFIED_WHY}<br><a href="${esc(r.researchUrl)}" target="_blank" rel="noopener noreferrer">🔎 Research this brand on Google</a></div>`:`<div class="analysis-grid">
-        <div class="ag-cell"><div class="ag-label">Investor / Public Co.</div><div class="ag-val ${r.tier<=1?'bad':r.tier===2?'warn':'good'}">${r.tier<=1?'✗ Yes':r.tier===2?'~ See owner':'✓ No'}</div></div>
+        <div class="ag-cell"><div class="ag-label">Investor / Public Co.</div><div class="ag-val ${r.tier<=1?'bad':r.tier===2||r.partInvestor?'warn':'good'}">${r.tier<=1?'✗ Yes':r.tier===2||r.partInvestor?'~ See owner':'✓ No'}</div></div>
         <div class="ag-cell"><div class="ag-label">Independent</div><div class="ag-val ${r.indie?'good':'bad'}">${r.indie?'✓ Yes':'✗ No'}</div></div>
         <div class="ag-cell"><div class="ag-label">Woman-Owned</div><div class="ag-val ${r.womenOwned?'good':'warn'}">${r.womenOwned?'✓ Yes':r.womenFounded?'~ Women-Founded':'Not confirmed'}</div></div>
       </div>${sourceLine(r)}<div class="community-badge" data-key="${esc(slugifyBrand(r.name))}" hidden></div>`}
